@@ -1,6 +1,6 @@
 "use client"
 
-import { HeartHandshake, ScanLine, ShieldCheck, type LucideIcon } from "lucide-react"
+import { HeartHandshake, ScanLine, type LucideIcon } from "lucide-react"
 import { useCallback, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 import { MockCamera } from "@/components/apply/mock-camera"
@@ -10,10 +10,9 @@ import { Segmented } from "@/components/apply/segmented"
 import { TextField } from "@/components/apply/text-field"
 import { WhyWeAsk } from "@/components/apply/why-we-ask"
 import { useApplication } from "@/lib/application/context"
-import { cn } from "@/lib/utils"
 import type { ModuleProps } from "./types"
 
-const COUNTRIES = [
+export const COUNTRIES = [
   "Australia",
   "New Zealand",
   "United Kingdom",
@@ -25,7 +24,7 @@ const COUNTRIES = [
   "Other",
 ]
 
-const YES_NO = ["Yes", "No"]
+export const YES_NO = ["Yes", "No"]
 
 function InfoBox({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
   return (
@@ -36,7 +35,7 @@ function InfoBox({ icon: Icon, children }: { icon: LucideIcon; children: ReactNo
   )
 }
 
-function SelectField({
+export function SelectField({
   id,
   label,
   value,
@@ -322,248 +321,6 @@ export function SupportNeedsModule({ onComplete }: ModuleProps) {
       >
         Next
       </PrimaryButton>
-    </div>
-  )
-}
-
-const STATS_GROUPS = ["About you", "Work", "Education"]
-
-const CITIZENSHIP = [
-  "Australian citizen",
-  "New Zealand citizen",
-  "Permanent resident",
-  "Permanent humanitarian visa",
-  "Temporary visa",
-  "Other",
-]
-
-const EMPLOYMENT = [
-  "Full-time employee",
-  "Part-time employee",
-  "Self-employed not employing others",
-  "Self-employed employing others",
-  "Unemployed seeking work",
-  "Not employed and not seeking work",
-]
-
-const STUDY_REASONS = [
-  "To get a job",
-  "To get a better job or promotion",
-  "To start my own business",
-  "To try a different career",
-  "Extra skills for my current job",
-  "It's a requirement of my job",
-  "To get into another course",
-  "Skills for community or volunteer work",
-  "Personal interest",
-  "Other",
-]
-
-const SCHOOL_LEVELS = ["Year 12", "Year 11", "Year 10", "Year 9", "Year 8 or below", "Never attended"]
-
-const NO_QUALIFICATION = "None of these"
-
-const QUALIFICATIONS = [
-  "Bachelor or higher",
-  "Advanced Diploma or Associate Degree",
-  "Diploma",
-  "Certificate IV",
-  "Certificate III",
-  "Certificate II",
-  "Certificate I",
-  NO_QUALIFICATION,
-]
-
-const isYear = (v: string) => /^(19|20)\d{2}$/.test(v)
-
-export function AuStatsModule({ onComplete }: ModuleProps) {
-  const { app, dispatch } = useApplication()
-  const [group, setGroup] = useState(0)
-  const [answers, setAnswers] = useState<Record<string, string>>(() => ({
-    countryOfBirth: app.moduleData.usi?.countryOfBirth ?? "",
-    citizenship: app.citizenship && CITIZENSHIP.includes(app.citizenship) ? app.citizenship : "",
-  }))
-  const [quals, setQuals] = useState<string[]>([])
-  const a = (k: string) => answers[k] ?? ""
-  const set = (k: string) => (v: string) => setAnswers((x) => ({ ...x, [k]: v }))
-
-  const groupReady = [
-    !!a("countryOfBirth") &&
-      !!a("citizenship") &&
-      !!a("indigenous") &&
-      !!a("otherLanguage") &&
-      (a("otherLanguage") === "No" || !!a("language").trim()) &&
-      !!a("englishLevel"),
-    !!a("employment") && !!a("studyReason"),
-    !!a("atSchool") &&
-      !!a("schoolLevel") &&
-      (a("schoolLevel") === "Never attended" || isYear(a("schoolYear"))) &&
-      quals.length > 0,
-  ][group]
-
-  function go(next: number) {
-    setGroup(next)
-    window.scrollTo({ top: 0 })
-  }
-
-  function toggleQual(q: string) {
-    setQuals((current) => {
-      if (q === NO_QUALIFICATION) return current.includes(q) ? [] : [q]
-      const rest = current.filter((x) => x !== NO_QUALIFICATION)
-      return rest.includes(q) ? rest.filter((x) => x !== q) : [...rest, q]
-    })
-  }
-
-  function finish() {
-    dispatch({ type: "SET_FIELDS", fields: { citizenship: a("citizenship") } })
-    onComplete("done", {
-      ...answers,
-      language: a("otherLanguage") === "Yes" ? a("language").trim() : "",
-      schoolYear: a("schoolLevel") === "Never attended" ? "" : a("schoolYear"),
-      qualifications: quals.join(", "),
-    })
-  }
-
-  const isLastGroup = group === STATS_GROUPS.length - 1
-
-  return (
-    <div className="flex flex-col gap-6">
-      <InfoBox icon={ShieldCheck}>
-        The Australian Government asks every provider for these. They are reported with your USI for national
-        statistics, and they never affect your enrolment.
-      </InfoBox>
-
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="font-heading text-xl font-semibold">{STATS_GROUPS[group]}</h2>
-        <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-          {group + 1} of {STATS_GROUPS.length}
-        </span>
-      </div>
-
-      {group === 0 && (
-        <>
-          <SelectField
-            id="stats-country"
-            label="Country of birth"
-            value={a("countryOfBirth")}
-            onChange={set("countryOfBirth")}
-            options={COUNTRIES}
-          />
-          <SelectField
-            id="stats-citizenship"
-            label="Citizenship status"
-            value={a("citizenship")}
-            onChange={set("citizenship")}
-            options={CITIZENSHIP}
-          />
-          <Segmented
-            label="Are you of Aboriginal or Torres Strait Islander origin?"
-            options={["No", "Aboriginal", "Torres Strait Islander", "Both"]}
-            value={answers.indigenous}
-            onChange={set("indigenous")}
-          />
-          <Segmented
-            label="Do you speak a language other than English at home?"
-            options={YES_NO}
-            value={answers.otherLanguage}
-            onChange={set("otherLanguage")}
-          />
-          {a("otherLanguage") === "Yes" && (
-            <TextField label="Which language?" value={a("language")} onChange={set("language")} autoComplete="off" />
-          )}
-          <Segmented
-            label="How well do you speak English?"
-            options={["Very well", "Well", "Not well", "Not at all"]}
-            value={answers.englishLevel}
-            onChange={set("englishLevel")}
-          />
-        </>
-      )}
-
-      {group === 1 && (
-        <>
-          <SelectField
-            id="stats-employment"
-            label="Employment status"
-            value={a("employment")}
-            onChange={set("employment")}
-            options={EMPLOYMENT}
-          />
-          <TextField
-            label="Occupation"
-            value={a("occupation")}
-            onChange={set("occupation")}
-            autoComplete="organization-title"
-            helper="Leave this blank if you're not working."
-          />
-          <SelectField
-            id="stats-reason"
-            label="Main reason for studying"
-            value={a("studyReason")}
-            onChange={set("studyReason")}
-            options={STUDY_REASONS}
-          />
-        </>
-      )}
-
-      {group === 2 && (
-        <>
-          <Segmented label="Are you still at school?" options={YES_NO} value={answers.atSchool} onChange={set("atSchool")} />
-          <SelectField
-            id="stats-school-level"
-            label="Highest school level you completed"
-            value={a("schoolLevel")}
-            onChange={set("schoolLevel")}
-            options={SCHOOL_LEVELS}
-          />
-          {a("schoolLevel") !== "Never attended" && (
-            <TextField
-              label="Year you completed it"
-              value={a("schoolYear")}
-              onChange={(v) => set("schoolYear")(v.replace(/\D/g, "").slice(0, 4))}
-              inputMode="numeric"
-              maxLength={4}
-              placeholder="e.g. 2012"
-              autoComplete="off"
-              validate={(v) => (isYear(v) ? null : "Enter a four-digit year")}
-            />
-          )}
-          <fieldset className="flex flex-col gap-2">
-            <legend className="text-sm font-medium">Qualifications you&apos;ve already finished</legend>
-            <p className="text-sm text-muted-foreground">Pick all that apply.</p>
-            <div className="flex flex-wrap gap-2">
-              {QUALIFICATIONS.map((q) => {
-                const active = quals.includes(q)
-                return (
-                  <button
-                    key={q}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => toggleQual(q)}
-                    className={cn(
-                      "min-h-11 rounded-full border-2 px-4 text-sm font-medium transition-colors",
-                      active
-                        ? "border-brand bg-brand-soft text-brand"
-                        : "border-border text-foreground/80 hover:border-foreground/30",
-                    )}
-                  >
-                    {q}
-                  </button>
-                )
-              })}
-            </div>
-          </fieldset>
-        </>
-      )}
-
-      <PrimaryButton disabled={!groupReady} onClick={() => (isLastGroup ? finish() : go(group + 1))}>
-        Next
-      </PrimaryButton>
-      {group > 0 && (
-        <div className="flex justify-center">
-          <TextLink onClick={() => go(group - 1)}>Back</TextLink>
-        </div>
-      )}
     </div>
   )
 }

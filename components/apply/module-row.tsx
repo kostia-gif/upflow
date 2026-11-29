@@ -3,6 +3,7 @@
 import Link from "next/link"
 import {
   Banknote,
+  BookOpen,
   Briefcase,
   Camera,
   Check,
@@ -19,6 +20,7 @@ import {
   MessageSquareText,
   PenLine,
   Sparkles,
+  Target,
   UserRound,
   type LucideIcon,
 } from "lucide-react"
@@ -42,7 +44,9 @@ export const moduleIcons: Record<ModuleId, LucideIcon> = {
   sign: PenLine,
   usi: Fingerprint,
   "support-needs": HeartHandshake,
-  "au-stats": Landmark,
+  education: BookOpen,
+  "work-goals": Target,
+  "about-you": UserRound,
   degree: GraduationCap,
   "work-history": Briefcase,
   "entry-statement": MessageSquareText,

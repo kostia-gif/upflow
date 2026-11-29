@@ -15,7 +15,7 @@ import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 import { formatDayMonth } from "@/lib/format"
 import type { ModuleId } from "@/lib/types"
 
-const FINISH_LATER_STEPS: ModuleId[] = ["usi", "support-needs", "au-stats"]
+const FINISH_LATER_STEPS: ModuleId[] = ["education", "work-goals", "usi", "support-needs", "about-you"]
 
 function EnrolledDone() {
   const { app, brand, course, rep } = useApplication()

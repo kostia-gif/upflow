@@ -16,12 +16,15 @@ import { finalStepBlockers } from "@/lib/enrol/steps"
 
 export default function EnrolStepsHubPage() {
   const router = useRouter()
-  const { state, app, brand, course, modules, progress, totalSteps, applySteps, nextModule, dispatch } =
+  const { state, app, brand, course, modules, progress, totalSteps, applySteps, nextModule, hydrated, dispatch } =
     useApplication()
   const gated = state.dev.returning && !state.dev.returningVerified
   const firstName = app.firstName?.trim()
   const name = firstName ? `, ${firstName}` : ""
   const onVerified = useCallback(() => dispatch({ type: "SET_DEV", dev: { returningVerified: true } }), [dispatch])
+
+  // Before saved state loads, the list would be the default course's, not the applicant's.
+  if (!hydrated) return null
 
   const backButton = (
     <button
@@ -77,7 +80,7 @@ export default function EnrolStepsHubPage() {
               ? `All done${name}.`
               : progress.done === 0
                 ? enrolAndPay
-                  ? "Four quick things, then pay and enrol."
+                  ? "A few quick things, then pay and enrol."
                   : `Your steps${name}.`
                 : `Nice one${name}. ${progress.total - progress.done} to go.`}
           </Title>

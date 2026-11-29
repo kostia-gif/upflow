@@ -1,7 +1,8 @@
 import type { ComponentType } from "react"
 import type { FlowId, ModuleId } from "@/lib/types"
 import { AddressModule } from "./address"
-import { AuStatsModule, SupportNeedsModule, UsiModule } from "./au"
+import { SupportNeedsModule, UsiModule } from "./au"
+import { AboutYouModule, EducationModule, WorkGoalsModule } from "./au-profile"
 import { GovernmentModule } from "./government"
 import { IdentityModule } from "./identity"
 import { DegreeModule, EntryStatementModule, WorkHistoryModule } from "./masters"
@@ -36,7 +37,9 @@ export const moduleComponents: Record<ModuleId, ComponentType<ModuleProps>> = {
   sign: SignModule,
   usi: UsiModule,
   "support-needs": SupportNeedsModule,
-  "au-stats": AuStatsModule,
+  education: EducationModule,
+  "work-goals": WorkGoalsModule,
+  "about-you": AboutYouModule,
   degree: DegreeModule,
   "work-history": WorkHistoryModule,
   "entry-statement": EntryStatementModule,
