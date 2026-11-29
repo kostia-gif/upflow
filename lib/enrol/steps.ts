@@ -3,7 +3,7 @@ import type { Application, CourseConfig, FlowId, ModuleId } from "@/lib/types"
 
 /** Steps that must be fully done, not skipped, before the final step opens. */
 const MUST_BE_DONE: Partial<Record<FlowId, ModuleId[]>> = {
-  "online-enrol-pay": ["identity", "address"],
+  "online-enrol-pay": ["address"],
 }
 
 /**

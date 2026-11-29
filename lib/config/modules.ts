@@ -239,9 +239,8 @@ export function modulesFor(course: CourseConfig, country: Country): ModuleId[] {
 }
 
 const flowModules: Record<Exclude<FlowId, "nz-baseline">, ModuleId[]> = {
-  "online-enrol-pay": ["identity", "address", "usi", "support-needs", "au-stats", "pay"],
+  "online-enrol-pay": ["address", "usi", "support-needs", "au-stats", "pay"],
   "online-apply-assess": [
-    "identity",
     "address",
     "degree",
     "work-history",

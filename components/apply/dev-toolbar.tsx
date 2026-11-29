@@ -258,7 +258,7 @@ export function DevToolbar() {
                 <h3 className="text-sm font-medium">Returning student</h3>
                 <p className="text-xs text-muted-foreground">
                   {spine2
-                    ? "Details, address and USI done. Gate by code."
+                    ? "Address and USI done. Gate by code."
                     : "Three modules done, hold running. Gate by code."}
                 </p>
               </div>

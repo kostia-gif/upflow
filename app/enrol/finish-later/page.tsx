@@ -3,11 +3,10 @@
 import { useRouter, useSearchParams } from "next/navigation"
 import { BellRing, Link2 } from "lucide-react"
 import { Suspense, useState } from "react"
-import { toast } from "sonner"
 import { OptionCards } from "@/components/apply/option-cards"
 import { StepFrame } from "@/components/apply/step-frame"
 import { useApplication } from "@/lib/application/context"
-import { minutesLabel, moduleMeta } from "@/lib/config/modules"
+import { moduleMeta } from "@/lib/config/modules"
 import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 import { stepAfter } from "@/lib/enrol/steps"
 import { addDays, formatDayMonth } from "@/lib/format"
@@ -35,7 +34,7 @@ function RemindMe() {
   const router = useRouter()
   const search = useSearchParams()
   const moduleParam = search.get("module") as ModuleId | null
-  const { app, modules, progress, minutesLeft, rep, nextModule, dispatch } = useApplication()
+  const { app, modules, progress, rep, nextModule, dispatch } = useApplication()
   const skipping = moduleParam && modules.includes(moduleParam) ? moduleParam : undefined
   const [preset, setPreset] = useState<Preset>("tomorrow")
   const [picked, setPicked] = useState("")
@@ -50,7 +49,6 @@ function RemindMe() {
     if (skipping) {
       dispatch({ type: "SET_MODULE_STATUS", module: skipping, status: "later" })
       dispatch({ type: "SET_LAST_MODULE", module: skipping })
-      toast.success(`${moduleMeta[skipping].title} — we'll remind you ${label}`)
       const next = stepAfter(skipping, app, modules, nextModule)
       router.push(next ? `${ENROL_STEPS_PATH}/${next}` : ENROL_STEPS_PATH)
       return
@@ -63,7 +61,7 @@ function RemindMe() {
     ? `We'll remind you by text or email ${label}, with a link straight back to where you left off.`
     : skipping
       ? "No problem — we'll remind you to send it, and you carry straight on with the next step."
-      : `${progress.done} of ${progress.total} done, ${minutesLabel(minutesLeft).toLowerCase()}. Everything's saved. Come back on any device — the link in your message opens right here.`
+      : `${progress.done} of ${progress.total} done. Everything's saved. Come back on any device — the link in your message opens right here.`
 
   return (
     <StepFrame

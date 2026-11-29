@@ -1,15 +1,14 @@
 "use client"
 
-import { ArrowLeft, BellRing, Clock } from "lucide-react"
+import { ArrowLeft, BellRing } from "lucide-react"
 import Link from "next/link"
 import { notFound, useParams, useRouter } from "next/navigation"
-import { useCallback } from "react"
-import { toast } from "sonner"
+import { useCallback, useState } from "react"
 import { moduleComponentFor } from "@/components/apply/modules"
 import { Lede, TextLink, Title } from "@/components/apply/primitives"
 import { ProgressSegments } from "@/components/apply/step-frame"
 import { useApplication } from "@/lib/application/context"
-import { minutesLabel, moduleMeta } from "@/lib/config/modules"
+import { moduleMeta } from "@/lib/config/modules"
 import { moduleDescription } from "@/lib/enrol/copy"
 import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 import { stepAfter } from "@/lib/enrol/steps"
@@ -24,7 +23,7 @@ export default function EnrolModulePage() {
   if (!hydrated) return null
   if (!modules.includes(id)) notFound()
 
-  return <EnrolModule id={id} />
+  return <EnrolModule key={id} id={id} />
 }
 
 function EnrolModule({ id }: { id: ModuleId }) {
@@ -34,20 +33,14 @@ function EnrolModule({ id }: { id: ModuleId }) {
   const Component = moduleComponentFor(course.flow, id)
   const index = modules.indexOf(id)
   const isLast = index === modules.length - 1
+  // Read once on arrival, so finishing the step doesn't flash the "already done" note on the way out.
+  const [doneOnArrival] = useState(() => !!app.modules[id] && app.modules[id] !== "todo")
 
   const onComplete = useCallback(
-    (status: ModuleStatus, data?: Record<string, string>, message?: string) => {
+    (status: ModuleStatus, data?: Record<string, string>) => {
       dispatch({ type: "SET_MODULE_STATUS", module: id, status })
       if (data) dispatch({ type: "SET_MODULE_DATA", module: id, data })
       dispatch({ type: "SET_LAST_MODULE", module: id })
-      const messages: Record<ModuleStatus, string> = {
-        done: `${meta.title} — done`,
-        sent: `${meta.title} — sent`,
-        checking: `${meta.title} — received. A specialist will check it, no need to wait.`,
-        later: `${meta.title} — we'll remind you`,
-        todo: meta.title,
-      }
-      toast.success(message ?? messages[status])
       if (isLast) {
         router.push("/enrol/done")
         return
@@ -55,7 +48,7 @@ function EnrolModule({ id }: { id: ModuleId }) {
       const next = stepAfter(id, app, modules, nextModule)
       router.push(next ? `${ENROL_STEPS_PATH}/${next}` : ENROL_STEPS_PATH)
     },
-    [app, dispatch, id, isLast, meta.title, modules, nextModule, router],
+    [app, dispatch, id, isLast, modules, nextModule, router],
   )
 
   return (
@@ -74,15 +67,10 @@ function EnrolModule({ id }: { id: ModuleId }) {
       </div>
 
       <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
-          <Title>{meta.title}</Title>
-          <span className="flex shrink-0 items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-            <Clock className="size-3.5" aria-hidden /> {minutesLabel(meta.minutes)}
-          </span>
-        </div>
+        <Title>{meta.title}</Title>
         <Lede>{moduleDescription(app, course, id, brand.country)}</Lede>
       </div>
-      {app.modules[id] && app.modules[id] !== "todo" && (
+      {doneOnArrival && (
         <p className="rounded-2xl bg-success-soft p-3 text-sm text-success">
           You&apos;ve already done this one. Going again replaces what you sent.
         </p>

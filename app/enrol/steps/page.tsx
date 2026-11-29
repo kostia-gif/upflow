@@ -10,14 +10,13 @@ import { RepCard } from "@/components/apply/rep-card"
 import { ProgressSegments } from "@/components/apply/step-frame"
 import { useApplication } from "@/lib/application/context"
 import { isComplete } from "@/lib/application/reducer"
-import { minutesLabel } from "@/lib/config/modules"
 import { moduleDescription } from "@/lib/enrol/copy"
 import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 import { finalStepBlockers } from "@/lib/enrol/steps"
 
 export default function EnrolStepsHubPage() {
   const router = useRouter()
-  const { state, app, brand, course, modules, progress, minutesLeft, totalSteps, applySteps, nextModule, dispatch } =
+  const { state, app, brand, course, modules, progress, totalSteps, applySteps, nextModule, dispatch } =
     useApplication()
   const gated = state.dev.returning && !state.dev.returningVerified
   const firstName = app.firstName?.trim()
@@ -85,7 +84,7 @@ export default function EnrolStepsHubPage() {
           <Lede>
             {allDone
               ? `We're checking the last bits. ${brand.shortName} will confirm by text or email.`
-              : `${progress.done} of ${progress.total} done · ${minutesLabel(minutesLeft).toLowerCase()}. Stop whenever — we save as you go.`}
+              : `${progress.done} of ${progress.total} done. Stop whenever — we save as you go.`}
           </Lede>
         </div>
 
@@ -111,6 +110,7 @@ export default function EnrolStepsHubPage() {
                 highlight={m === next}
                 basePath={ENROL_STEPS_PATH}
                 description={moduleDescription(app, course, m, brand.country)}
+                showTime={false}
               />
             </li>
           ))}

@@ -76,7 +76,7 @@ export function SubmitApplicationModule({ onComplete }: ModuleProps) {
       <PrimaryButton
         disabled={!agree || !match}
         onClick={() =>
-          onComplete("done", { signedBy: typed.trim(), at: new Date().toISOString() }, "Application submitted.")
+          onComplete("done", { signedBy: typed.trim(), at: new Date().toISOString() })
         }
       >
         Submit my application

@@ -89,7 +89,7 @@ export function PayModule({ onComplete }: ModuleProps) {
 
   function finishPaid() {
     dispatch({ type: "SET_FIELDS", fields: { paidAt: new Date().toISOString() } })
-    onComplete("done", { plan: plan as string, amount: String(quote.today), lastFour: MOCK_LAST_FOUR }, "You're enrolled.")
+    onComplete("done", { plan: plan as string, amount: String(quote.today), lastFour: MOCK_LAST_FOUR })
   }
 
   function pay() {
@@ -213,7 +213,7 @@ export function PayModule({ onComplete }: ModuleProps) {
       {byCall ? (
         <PrimaryButton
           disabled={!ready}
-          onClick={() => onComplete("sent", { plan }, `${advisor} will call you about payment.`)}
+          onClick={() => onComplete("sent", { plan })}
         >
           Enrol, {rep?.name ?? "my advisor"} will call me about payment
         </PrimaryButton>

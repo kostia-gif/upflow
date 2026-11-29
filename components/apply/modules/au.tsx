@@ -225,14 +225,18 @@ export function UsiModule({ onComplete }: ModuleProps) {
             validate={(v) => (v.trim() ? null : "We need this one")}
           />
           <SelectField id="usi-country" label="Country of birth" value={country} onChange={setCountry} options={COUNTRIES} />
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            We&apos;ll create your USI and text it to you.
+          </p>
           <PrimaryButton
             disabled={!town.trim() || !country}
             onClick={() =>
-              onComplete(
-                "checking",
-                { method: "create", idType, townOfBirth: town.trim(), countryOfBirth: country },
-                "We'll create your USI and text it to you.",
-              )
+              onComplete("checking", {
+                method: "create",
+                idType,
+                townOfBirth: town.trim(),
+                countryOfBirth: country,
+              })
             }
           >
             Create my USI

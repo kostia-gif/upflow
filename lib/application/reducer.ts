@@ -75,16 +75,9 @@ export function pathAFixture(brand: BrandId, courseId?: string, legacy = false):
   }
 }
 
-const returningIdentity = {
-  method: "photo",
-  name: "Sarah Jane Bilkey",
-  dob: "14 May 1991",
-  citizenship: "Australian citizen",
-}
-
 const returningAddress = { line1: "12 Boundary Street", suburb: "West End QLD 4101" }
 
-/** Spine 2 returning state: details, address and USI done; nothing else touched. */
+/** Spine 2 returning state: address and USI done; nothing else touched. */
 function spine2ReturningFixture(base: Application, course: CourseConfig): Application {
   const shared: Application = {
     ...base,
@@ -92,9 +85,8 @@ function spine2ReturningFixture(base: Application, course: CourseConfig): Applic
     residency: "yes",
     citizenship: "Australian citizen",
     submittedAt: addDays(-2),
-    modules: { identity: "done", address: "done", usi: "done" },
+    modules: { address: "done", usi: "done" },
     moduleData: {
-      identity: returningIdentity,
       address: returningAddress,
       usi: { method: "have", usi: "K3PQ7R2M9W" },
     },

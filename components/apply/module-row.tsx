@@ -88,6 +88,7 @@ export function ModuleRow({
   highlight,
   basePath = "/apply/ready",
   description,
+  showTime = true,
 }: {
   id: ModuleId
   status: ModuleStatus
@@ -98,6 +99,7 @@ export function ModuleRow({
   basePath?: string
   /** Replaces the step's standard description. */
   description?: string
+  showTime?: boolean
 }) {
   const meta = moduleMeta[id]
   const Icon = moduleIcons[id]
@@ -114,7 +116,11 @@ export function ModuleRow({
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center gap-2">
           <span className="truncate text-base font-semibold">{meta.title}</span>
-          <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{meta.timeLabel}</span>
+          {showTime && (
+            <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+              {meta.timeLabel}
+            </span>
+          )}
         </span>
         {!compact && <span className="text-sm leading-snug text-muted-foreground">{description ?? meta.description[country]}</span>}
       </span>
