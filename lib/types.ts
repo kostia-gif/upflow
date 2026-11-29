@@ -1,6 +1,6 @@
 export type Country = "NZ" | "AU"
 
-export type BrandId = "aipc" | "nzma" | "elite" | "yoobee"
+export type BrandId = "aipc" | "monarch" | "nzma" | "elite" | "yoobee"
 
 export type BrandConfig = {
   id: BrandId
@@ -36,6 +36,37 @@ export type ModuleId =
   | "placement-check"
   | "kit"
   | "sign"
+  | "usi"
+  | "support-needs"
+  | "education"
+  | "work-goals"
+  | "about-you"
+  | "degree"
+  | "work-history"
+  | "entry-statement"
+  | "pay"
+  | "details"
+  | "further-info"
+
+export type FlowId = "nz-baseline" | "online-enrol-pay" | "online-apply-assess" | "online-three-step"
+
+/** A single-price course: one upfront price, or the same course paid weekly or fortnightly. */
+export type PlanPricing = {
+  upfront: number
+  /** How the upfront saving is advertised, e.g. "20%". */
+  upfrontSaving: string
+  weekly: number
+  fortnightly: number
+}
+
+export type PricingTier = {
+  majorsPaid: number
+  upfront: number
+  fortnightly: number
+  fortnights: number
+  monthly: number
+  months: number
+}
 
 export type EligibilityQuestion = {
   id: string
@@ -52,6 +83,7 @@ export type CourseConfig = {
   title: string
   shortTitle: string
   brand: BrandId
+  flow: FlowId
   school: string
   campuses: { id: string; name: string; placesLeft: number }[]
   intakes: { id: string; label: string; date: string }[]
@@ -66,6 +98,10 @@ export type CourseConfig = {
   extraModules: ModuleId[]
   fundingOptions: { id: FundingId; title: string; description: string }[]
   orientation: string
+  majors?: { id: string; title: string }[]
+  pricing?: PricingTier[]
+  planPricing?: PlanPricing
+  practical?: { sessions: number; each: number }
 }
 
 export type FundingId = "loan" | "self" | "other"
@@ -112,4 +148,11 @@ export type Application = {
   remindAt?: string
   remindLabel?: string
   remindChannel?: "sms" | "whatsapp"
+  majors?: string[]
+  paymentPlan?: "upfront" | "monthly" | "fortnightly" | "weekly" | "contact"
+  offerCode?: string
+  pathway?: "aipc-bachelor" | "counselling-bachelor" | "other-bachelor" | "none"
+  studyMode?: "online" | "sydney"
+  citizenship?: string
+  paidAt?: string
 }

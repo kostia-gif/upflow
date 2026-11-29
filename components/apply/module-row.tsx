@@ -3,18 +3,26 @@
 import Link from "next/link"
 import {
   Banknote,
+  BookOpen,
+  Briefcase,
   Camera,
   Check,
   ChefHat,
   ClipboardList,
+  Contact,
+  CreditCard,
   FileText,
+  Fingerprint,
   GraduationCap,
+  HeartHandshake,
   Landmark,
+  ListChecks,
   Lock,
   MapPin,
   MessageSquareText,
   PenLine,
   Sparkles,
+  Target,
   UserRound,
   type LucideIcon,
 } from "lucide-react"
@@ -36,6 +44,17 @@ export const moduleIcons: Record<ModuleId, LucideIcon> = {
   "placement-check": ClipboardList,
   kit: ChefHat,
   sign: PenLine,
+  usi: Fingerprint,
+  "support-needs": HeartHandshake,
+  education: BookOpen,
+  "work-goals": Target,
+  "about-you": UserRound,
+  degree: GraduationCap,
+  "work-history": Briefcase,
+  "entry-statement": MessageSquareText,
+  pay: CreditCard,
+  details: Contact,
+  "further-info": ListChecks,
 }
 
 export function StatusPill({ status, locked }: { status: ModuleStatus; locked?: boolean }) {
@@ -75,6 +94,10 @@ export function ModuleRow({
   locked,
   compact,
   highlight,
+  basePath = "/apply/ready",
+  title,
+  description,
+  showTime = true,
 }: {
   id: ModuleId
   status: ModuleStatus
@@ -82,6 +105,12 @@ export function ModuleRow({
   locked?: boolean
   compact?: boolean
   highlight?: boolean
+  basePath?: string
+  /** Replaces the step's standard title. */
+  title?: string
+  /** Replaces the step's standard description. */
+  description?: string
+  showTime?: boolean
 }) {
   const meta = moduleMeta[id]
   const Icon = moduleIcons[id]
@@ -97,10 +126,14 @@ export function ModuleRow({
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center gap-2">
-          <span className="truncate text-base font-semibold">{meta.title}</span>
-          <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{meta.timeLabel}</span>
+          <span className="truncate text-base font-semibold">{title ?? meta.title}</span>
+          {showTime && (
+            <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+              {meta.timeLabel}
+            </span>
+          )}
         </span>
-        {!compact && <span className="text-sm leading-snug text-muted-foreground">{meta.description[country]}</span>}
+        {!compact && <span className="text-sm leading-snug text-muted-foreground">{description ?? meta.description[country]}</span>}
       </span>
       <StatusPill status={status} locked={locked && status !== "done"} />
     </>
@@ -113,7 +146,7 @@ export function ModuleRow({
   )
   if (locked || compact) return <div className={cls}>{inner}</div>
   return (
-    <Link href={`/apply/ready/${id}`} className={cls}>
+    <Link href={`${basePath}/${id}`} className={cls}>
       {inner}
     </Link>
   )

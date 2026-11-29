@@ -15,12 +15,19 @@ import type { ModuleId, ModuleStatus } from "@/lib/types"
 
 export default function ModulePage() {
   const params = useParams<{ module: string }>()
-  const router = useRouter()
-  const { app, brand, rep, modules, progress, applySteps, totalSteps, nextModule, dispatch } = useApplication()
+  const { modules, hydrated } = useApplication()
   const id = params.module as ModuleId
 
+  // Before saved state loads, the step list is the default course's, which may not include this step.
+  if (!hydrated) return null
   if (!modules.includes(id)) notFound()
 
+  return <ModuleStep id={id} />
+}
+
+function ModuleStep({ id }: { id: ModuleId }) {
+  const router = useRouter()
+  const { app, brand, rep, modules, progress, applySteps, totalSteps, nextModule, dispatch } = useApplication()
   const meta = moduleMeta[id]
   const Component = moduleComponents[id]
   const index = modules.indexOf(id)
@@ -72,8 +79,8 @@ export default function ModulePage() {
           <CalendarClock className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
           <div className="flex flex-col gap-1">
             <p className="font-semibold">
-              You&apos;re in{app.firstName?.trim() ? `, ${app.firstName.trim()}` : ""}. Place held
-              {app.holdUntil ? ` until ${formatDayMonth(app.holdUntil)}` : ""}.
+              Your place is saved{app.firstName?.trim() ? `, ${app.firstName.trim()}` : ""}.
+              {app.holdUntil ? ` We're holding it until ${formatDayMonth(app.holdUntil)}.` : ""}
             </p>
             <p className="text-foreground/80">
               Confirmation texted to {app.mobile || "your mobile"}.
