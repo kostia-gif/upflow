@@ -6,6 +6,7 @@ import { useApplication } from "@/lib/application/context"
 import { pathAFixture } from "@/lib/application/reducer"
 import { getCourse, resolveCourse } from "@/lib/config/courses"
 import { getRep } from "@/lib/config/reps"
+import { enrolEntryPath } from "@/lib/enrol/routes"
 import type { Application, BrandId } from "@/lib/types"
 
 function ApplyEntry() {
@@ -26,7 +27,8 @@ function ApplyEntry() {
       const fixture = pathAFixture(brand, course?.id, legacy)
       dispatch({ type: "SET_DEV", dev: { entryPath: "A", brand } })
       dispatch({ type: "LOAD_APP", app: { ...fixture, id: appId, rep: rep?.id ?? fixture.rep } })
-      router.replace(resolveCourse(fixture, legacy).flow === "nz-baseline" ? "/apply/you" : "/enrol/you")
+      const fixtureCourse = resolveCourse(fixture, legacy)
+      router.replace(fixtureCourse.flow === "nz-baseline" ? "/apply/you" : enrolEntryPath(fixtureCourse, true))
       return
     }
 
@@ -55,7 +57,7 @@ function ApplyEntry() {
       { courseId: course?.id ?? app.courseId, brand: course?.brand ?? app.brand },
       legacy,
     )
-    router.replace(flowCourse.flow !== "nz-baseline" ? "/enrol/start" : "/apply/start")
+    router.replace(flowCourse.flow === "nz-baseline" ? "/apply/start" : enrolEntryPath(flowCourse))
     // Runs once on entry, after saved state loads: URL params are the source of truth for this hop only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated])

@@ -16,9 +16,9 @@ import {
 } from "lucide-react"
 import type { ComponentType } from "react"
 import { useApplication } from "@/lib/application/context"
-import { brandOrder, brands } from "@/lib/config/brands"
+import { brandOrder, brands, whatsappBrands } from "@/lib/config/brands"
 import { newApplication } from "@/lib/application/reducer"
-import { AIPC_DIPLOMA_ID, AIPC_MASTER_ID, defaultCourseFor } from "@/lib/config/courses"
+import { AIPC_DIPLOMA_ID, AIPC_MASTER_ID, defaultCourseFor, MONARCH_DIPLOMA_AI_ID } from "@/lib/config/courses"
 import type { BrandId } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -100,8 +100,9 @@ const comparison = [
 
 const spine1Brands = brandOrder.filter((id) => defaultCourseFor(id).flow === "nz-baseline")
 
-const spine2Tracks = [
+const spine2Tracks: { brand: BrandId; courseId: string; eyebrow: string; title: string; blurb: string; cta: string }[] = [
   {
+    brand: "aipc",
     courseId: AIPC_DIPLOMA_ID,
     eyebrow: "Track 2A · Australia",
     title: "Diploma of Counselling: enrol and pay",
@@ -110,12 +111,22 @@ const spine2Tracks = [
     cta: "Walk the Diploma flow",
   },
   {
+    brand: "aipc",
     courseId: AIPC_MASTER_ID,
     eyebrow: "Track 2B · Australia",
     title: "Master of Counselling: apply and assess",
     blurb:
       "Postgraduate, assessed by admissions. Pick a way in, send a degree and work history, answer three short questions, and submit.",
     cta: "Walk the Master flow",
+  },
+  {
+    brand: "monarch",
+    courseId: MONARCH_DIPLOMA_AI_ID,
+    eyebrow: "Track 2C · Australia",
+    title: "Diploma of Artificial Intelligence: three steps",
+    blurb:
+      "The simplest online flow. Your details, a few more things, then how you'll pay. A consultant calls before anything is charged.",
+    cta: "Walk the Monarch flow",
   },
 ]
 
@@ -186,12 +197,12 @@ export default function IntroPage() {
     router.push("/course")
   }
 
-  function openTrack(courseId: string) {
+  function openTrack(brand: BrandId, courseId: string) {
     dispatch({
       type: "SET_DEV",
       dev: { aipcLegacy: false, returning: false, returningVerified: false, entryPath: "B" },
     })
-    dispatch({ type: "LOAD_APP", app: { ...newApplication("aipc", courseId), entryPath: "B" } })
+    dispatch({ type: "LOAD_APP", app: { ...newApplication(brand, courseId), entryPath: "B" } })
     router.push(`/apply?course=${courseId}`)
   }
 
@@ -204,18 +215,18 @@ export default function IntroPage() {
           UP Education · Domestic application redesign
         </span>
         <h1 className="max-w-3xl text-balance font-sans text-4xl font-semibold leading-[1.08] tracking-tight text-foreground sm:text-5xl">
-          One application, rebuilt as a conversation — for four very different schools.
+          One application, rebuilt as a conversation — for five very different schools.
         </h1>
         <p className="max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
           UP Apply is a working prototype of a three-minute application followed by a guided, one-thing-at-a-time
-          get-ready flow. One spine runs NZMA, Elite and Yoobee, and a second runs AIPC&apos;s online courses — what
+          get-ready flow. One spine runs NZMA, Elite and Yoobee, and a second runs the online courses at AIPC and Monarch — what
           changes underneath is configuration, not a rebuild.
         </p>
       </header>
 
       <section className="flex flex-col gap-8">
         <div className="flex flex-col gap-2">
-          <h2 className="font-sans text-2xl font-semibold tracking-tight text-foreground">Four schools, two spines</h2>
+          <h2 className="font-sans text-2xl font-semibold tracking-tight text-foreground">Five schools, two spines</h2>
           <p className="max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground">
             Pick a flow to walk it exactly as a student would.
           </p>
@@ -250,12 +261,12 @@ export default function IntroPage() {
             {spine2Tracks.map((t) => (
               <FlowCard
                 key={t.courseId}
-                brand="aipc"
+                brand={t.brand}
                 eyebrow={t.eyebrow}
                 title={t.title}
                 blurb={t.blurb}
                 cta={t.cta}
-                onStart={() => openTrack(t.courseId)}
+                onStart={() => openTrack(t.brand, t.courseId)}
                 returningHref={`/enrol/welcome-back?course=${t.courseId}`}
               />
             ))}
@@ -276,7 +287,7 @@ export default function IntroPage() {
             </p>
           </div>
           <div className="flex shrink-0 flex-col gap-2">
-            {brandOrder.map((id) => (
+            {whatsappBrands.map((id) => (
               <Link
                 key={id}
                 href={`/whatsapp?brand=${id}`}

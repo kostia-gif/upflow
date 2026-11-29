@@ -4,13 +4,14 @@ import { ArrowLeft, BellRing } from "lucide-react"
 import Link from "next/link"
 import { notFound, useParams, useRouter } from "next/navigation"
 import { useCallback, useState } from "react"
+import { CallMeInstead } from "@/components/apply/call-me-instead"
 import { moduleComponentFor } from "@/components/apply/modules"
 import { Lede, TextLink, Title } from "@/components/apply/primitives"
 import { ProgressSegments } from "@/components/apply/step-frame"
 import { useApplication } from "@/lib/application/context"
 import { moduleMeta } from "@/lib/config/modules"
-import { moduleDescription } from "@/lib/enrol/copy"
-import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
+import { moduleDescription, moduleTitle } from "@/lib/enrol/copy"
+import { ENROL_STEPS_PATH, isLinearFlow } from "@/lib/enrol/routes"
 import { stepAfter } from "@/lib/enrol/steps"
 import type { ModuleId, ModuleStatus } from "@/lib/types"
 
@@ -33,6 +34,8 @@ function EnrolModule({ id }: { id: ModuleId }) {
   const Component = moduleComponentFor(course.flow, id)
   const index = modules.indexOf(id)
   const isLast = index === modules.length - 1
+  const linear = isLinearFlow(course.flow)
+  const backHref = !linear ? ENROL_STEPS_PATH : index === 0 ? "/" : `${ENROL_STEPS_PATH}/${modules[index - 1]}`
   // Read once on arrival, so finishing the step doesn't flash the "already done" note on the way out.
   const [doneOnArrival] = useState(() => !!app.modules[id] && app.modules[id] !== "todo")
 
@@ -55,8 +58,8 @@ function EnrolModule({ id }: { id: ModuleId }) {
     <div className="flex flex-col gap-6 px-5 pb-10 pt-4">
       <div className="flex items-center gap-3">
         <Link
-          href={ENROL_STEPS_PATH}
-          aria-label="Back to all steps"
+          href={backHref}
+          aria-label={linear ? "Back" : "Back to all steps"}
           className="flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-muted"
         >
           <ArrowLeft className="size-5" aria-hidden />
@@ -67,7 +70,7 @@ function EnrolModule({ id }: { id: ModuleId }) {
       </div>
 
       <div className="flex flex-col gap-3">
-        <Title>{meta.title}</Title>
+        <Title>{moduleTitle(course, id)}</Title>
         <Lede>{moduleDescription(app, course, id, brand.country)}</Lede>
       </div>
       {doneOnArrival && (
@@ -76,7 +79,8 @@ function EnrolModule({ id }: { id: ModuleId }) {
         </p>
       )}
       <Component onComplete={onComplete} />
-      {!isLast && (
+      {linear && <CallMeInstead />}
+      {!linear && !isLast && (
         <div className="flex flex-col items-center gap-1 border-t border-border pt-5 text-center">
           <TextLink className="gap-1.5" href={`/enrol/finish-later?module=${id}`}>
             <BellRing className="size-4" aria-hidden /> Skip this step — remind me later

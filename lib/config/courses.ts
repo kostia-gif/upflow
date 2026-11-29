@@ -107,6 +107,29 @@ export const courses: CourseConfig[] = [
     practical: { sessions: 10, each: 195 },
   },
   {
+    id: "monarch-diploma-ai",
+    title: "Diploma of Artificial Intelligence",
+    shortTitle: "Diploma of Artificial Intelligence",
+    brand: "monarch",
+    flow: "online-three-step",
+    school: "Monarch Institute",
+    campuses: [{ id: "online", name: "Online", placesLeft: 99 }],
+    intakes: [],
+    fee: "$3,650 upfront, or from $168.46 a week",
+    duration: "Online",
+    eligibilityQuestions: [],
+    holdDays: 0,
+    outcomes: [
+      "A nationally recognised Diploma of Artificial Intelligence (11287NAT)",
+      "Study online, around the rest of your life",
+      "A real trainer to ask when you're stuck",
+    ],
+    extraModules: [],
+    fundingOptions: [],
+    orientation: "Start when you're ready",
+    planPricing: { upfront: 3650, upfrontSaving: "20%", weekly: 168.46, fortnightly: 336.92 },
+  },
+  {
     id: "nzma-cookery-l4",
     title: "New Zealand Certificate in Cookery (Level 4)",
     shortTitle: "Cookery Level 4",
@@ -262,6 +285,7 @@ export function defaultCourseFor(brand: BrandId): CourseConfig {
 
 export const AIPC_MASTER_ID = "aipc-master-counselling"
 export const AIPC_DIPLOMA_ID = "aipc-diploma-counselling"
+export const MONARCH_DIPLOMA_AI_ID = "monarch-diploma-ai"
 
 /**
  * The course an application is on. With `legacy` on, the AIPC Master is returned as it was

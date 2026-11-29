@@ -25,6 +25,16 @@ const spine1Jumps = [
 ]
 
 function spine2Jumps(flow: FlowId) {
+  if (flow === "online-three-step") {
+    return [
+      ["/", "Intro"],
+      ["/enrol/steps/details", "Your details"],
+      ["/enrol/steps/further-info", "A few more things"],
+      ["/enrol/steps/pay", "Payment"],
+      ["/enrol/done", "Done"],
+      ["/enrol/welcome-back", "Returning student"],
+    ]
+  }
   return [
     ["/", "Intro"],
     ["/enrol/start", "Start"],
@@ -45,6 +55,7 @@ const trackLabels: Record<FlowId, string> = {
   "nz-baseline": "Spine 1 · Baseline application",
   "online-enrol-pay": "Spine 2 · Track 2A, enrol and pay",
   "online-apply-assess": "Spine 2 · Track 2B, apply and assess",
+  "online-three-step": "Spine 2 · Track 2C, three steps",
 }
 
 const aipcCourses = [
@@ -257,9 +268,11 @@ export function DevToolbar() {
               <div>
                 <h3 className="text-sm font-medium">Returning student</h3>
                 <p className="text-xs text-muted-foreground">
-                  {spine2
-                    ? "Address and USI done. Gate by code."
-                    : "Three modules done, hold running. Gate by code."}
+                  {course.flow === "online-three-step"
+                    ? "Your details done. Gate by code."
+                    : spine2
+                      ? "Address and USI done. Gate by code."
+                      : "Three modules done, hold running. Gate by code."}
                 </p>
               </div>
               <Switch checked={dev.returning} onCheckedChange={setReturning} aria-label="Returning student" />

@@ -10,7 +10,7 @@ import { RepCard } from "@/components/apply/rep-card"
 import { ProgressSegments } from "@/components/apply/step-frame"
 import { useApplication } from "@/lib/application/context"
 import { isComplete } from "@/lib/application/reducer"
-import { moduleDescription } from "@/lib/enrol/copy"
+import { moduleDescription, moduleTitle } from "@/lib/enrol/copy"
 import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 import { finalStepBlockers } from "@/lib/enrol/steps"
 
@@ -112,6 +112,7 @@ export default function EnrolStepsHubPage() {
                 locked={m === last && !othersDone}
                 highlight={m === next}
                 basePath={ENROL_STEPS_PATH}
+                title={moduleTitle(course, m)}
                 description={moduleDescription(app, course, m, brand.country)}
                 showTime={false}
               />

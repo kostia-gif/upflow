@@ -19,6 +19,12 @@ export const facultyLeads: Record<BrandId, FacultyLead> = {
     photo: "/faculty/aipc.png",
     quote: "One good conversation can change someone's week — I can't wait to see you become the person who has them.",
   },
+  monarch: {
+    name: "Alex",
+    role: "Course Lead, Artificial Intelligence",
+    photo: "/faculty/monarch.png",
+    quote: "You don't need to be a programmer to start. You need curiosity, and a trainer who answers when you're stuck.",
+  },
   nzma: {
     name: "Chef Renee",
     role: "Head Chef Tutor",

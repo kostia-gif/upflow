@@ -9,6 +9,7 @@ import { DegreeModule, EntryStatementModule, WorkHistoryModule } from "./masters
 import { MastersFundingModule } from "./masters-funding"
 import { MoneyModule } from "./money"
 import { PayModule } from "./pay"
+import { DetailsModule, FurtherInfoModule, QuickPayModule } from "./quick-enrol"
 import { SchoolRecordModule } from "./school-record"
 import { SignModule } from "./sign"
 import {
@@ -44,6 +45,8 @@ export const moduleComponents: Record<ModuleId, ComponentType<ModuleProps>> = {
   "work-history": WorkHistoryModule,
   "entry-statement": EntryStatementModule,
   pay: PayModule,
+  details: DetailsModule,
+  "further-info": FurtherInfoModule,
 }
 
 /** Steps that share an id with Spine 1 but need their own screen in a given flow. */
@@ -51,6 +54,9 @@ const flowComponents: Partial<Record<FlowId, Partial<Record<ModuleId, ComponentT
   "online-apply-assess": {
     money: MastersFundingModule,
     sign: SubmitApplicationModule,
+  },
+  "online-three-step": {
+    pay: QuickPayModule,
   },
 }
 

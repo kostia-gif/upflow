@@ -79,6 +79,26 @@ const returningAddress = { line1: "12 Boundary Street", suburb: "West End QLD 41
 
 /** Spine 2 returning state: address and USI done; nothing else touched. */
 function spine2ReturningFixture(base: Application, course: CourseConfig): Application {
+  if (course.flow === "online-three-step") {
+    return {
+      ...base,
+      mobileVerified: true,
+      submittedAt: addDays(-2),
+      modules: { details: "done" },
+      moduleData: {
+        details: {
+          preferredName: "",
+          street: returningAddress.line1,
+          suburb: "West End",
+          state: "QLD",
+          postcode: "4101",
+          dob: "14/05/1991",
+          gender: "Female",
+          priorCourse: "No",
+        },
+      },
+    }
+  }
   const shared: Application = {
     ...base,
     mobileVerified: true,

@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { BookOpen, LogIn, PhoneCall, type LucideIcon } from "lucide-react"
 import { toast } from "sonner"
+import { BANK_TRANSFER_METHOD } from "@/components/apply/modules/pay"
 import { Eyebrow, Lede, PrimaryButton, TextLink, Title } from "@/components/apply/primitives"
 import { RepCard } from "@/components/apply/rep-card"
 import { StatusTracker } from "@/components/apply/status-tracker"
@@ -10,42 +11,55 @@ import { StepFrame } from "@/components/apply/step-frame"
 import { useApplication } from "@/lib/application/context"
 import { isComplete } from "@/lib/application/reducer"
 import { moduleMeta } from "@/lib/config/modules"
-import { formatMoney, nextPaymentDate, PLAN_TITLES, quoteFor, tierFor } from "@/lib/enrol/pricing"
+import { formatMoney, nextPaymentDate, PLAN_TITLES, quoteFor, tierFor, transferDetailsFor } from "@/lib/enrol/pricing"
 import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 import { formatDayMonth } from "@/lib/format"
 import type { ModuleId } from "@/lib/types"
+import { QuickEnrolDone } from "./quick-done"
 
 const FINISH_LATER_STEPS: ModuleId[] = ["education", "work-goals", "usi", "support-needs", "about-you"]
 
 function EnrolledDone() {
   const { app, brand, course, rep } = useApplication()
   const firstName = app.firstName?.trim()
+  const name = firstName ? `, ${firstName}` : ""
+  const email = app.email || "your email"
   const advisor = rep?.name ?? "Your advisor"
   const tier = tierFor(course, app)
   const plan = app.paymentPlan
   const quote = tier && plan ? quoteFor(tier, plan) : undefined
+  const payment = app.moduleData.pay
+  const awaitingTransfer = payment?.method === BANK_TRANSFER_METHOD && !!quote
   const paid = !!app.paidAt && !!quote && plan !== "contact"
   const nextPayment = paid && plan && app.paidAt ? nextPaymentDate(plan, app.paidAt) : undefined
   const pending = FINISH_LATER_STEPS.filter((m) => app.modules[m] === "later" || app.modules[m] === "checking")
+  const transfer = transferDetailsFor(brand, app)
 
   const nextSteps: { icon: LucideIcon; title: string; detail: string; action?: boolean }[] = [
     {
       icon: LogIn,
       title: "Log in to your learning portal",
-      detail: `Your login is on its way to ${app.email || "your email"}.`,
-      action: true,
+      detail: awaitingTransfer
+        ? `Your login is sent to ${email} as soon as your payment arrives.`
+        : `Your login is on its way to ${email}.`,
+      action: !awaitingTransfer,
     },
-    { icon: BookOpen, title: "Your first unit: Counselling foundations", detail: "It's open in your portal now." },
+    {
+      icon: BookOpen,
+      title: "Your first unit: Counselling foundations",
+      detail: awaitingTransfer ? "It opens in your portal once your payment arrives." : "It's open in your portal now.",
+    },
     { icon: PhoneCall, title: `${advisor} will check in this week`, detail: "A quick call or text to see how you're settling in." },
   ]
 
   return (
     <div className="flex flex-col gap-6 px-5 pb-10 pt-6">
       <div className="flex flex-col gap-3">
-        <Eyebrow>You&apos;re enrolled</Eyebrow>
+        <Eyebrow>{awaitingTransfer ? "Almost there" : "You're enrolled"}</Eyebrow>
         <Title>
-          Welcome to {brand.shortName}
-          {firstName ? `, ${firstName}` : ""}. You can start today.
+          {awaitingTransfer
+            ? `Thanks${name}. One bank transfer to go.`
+            : `Welcome to ${brand.shortName}${name}. You can start today.`}
         </Title>
       </div>
 
@@ -57,8 +71,8 @@ function EnrolledDone() {
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
             <dt className="text-muted-foreground">Paid today</dt>
             <dd className="font-medium">{formatMoney(quote.today)}</dd>
-            <dt className="text-muted-foreground">Card</dt>
-            <dd className="font-medium">Ending {app.moduleData.pay?.lastFour ?? "4242"}</dd>
+            <dt className="text-muted-foreground">Paid with</dt>
+            <dd className="font-medium">{payment?.methodLabel || "Card"}</dd>
             <dt className="text-muted-foreground">Plan</dt>
             <dd className="font-medium">{PLAN_TITLES[plan]}</dd>
             <dt className="text-muted-foreground">Next payment</dt>
@@ -68,15 +82,33 @@ function EnrolledDone() {
                 : "None, you've paid in full"}
             </dd>
           </dl>
+        ) : awaitingTransfer && quote ? (
+          <>
+            <p className="text-sm leading-relaxed">
+              Send {formatMoney(quote.today)} from your banking app. You can start as soon as it arrives, and PayID
+              payments usually arrive within minutes.
+            </p>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+              <dt className="text-muted-foreground">PayID</dt>
+              <dd className="font-medium">{transfer.payId}</dd>
+              <dt className="text-muted-foreground">Account name</dt>
+              <dd className="font-medium">{transfer.accountName}</dd>
+              <dt className="text-muted-foreground">BSB</dt>
+              <dd className="font-medium">{transfer.bsb}</dd>
+              <dt className="text-muted-foreground">Account</dt>
+              <dd className="font-medium">{transfer.account}</dd>
+              <dt className="text-muted-foreground">Reference</dt>
+              <dd className="font-medium">{transfer.reference}</dd>
+            </dl>
+          </>
         ) : (
           <p className="text-sm leading-relaxed">
             Nothing has been charged. {advisor} will call you to set up payment.
           </p>
         )}
-        {paid && (
-          <p className="text-xs text-muted-foreground">
-            Test mode, no payment was taken. A copy goes to {app.email || "your email"}.
-          </p>
+        {paid && <p className="text-xs text-muted-foreground">Test mode, no payment was taken. A copy goes to {email}.</p>}
+        {awaitingTransfer && (
+          <p className="text-xs text-muted-foreground">Test mode, these are not real bank details. A copy goes to {email}.</p>
         )}
       </section>
 
@@ -200,7 +232,7 @@ export default function EnrolDonePage() {
     return <EnrolledDone />
   }
   if (!isComplete(app, modules[modules.length - 1])) {
-    return <NotFinishedYet lede="Finish your steps and submit, and admissions will take it from there." />
+    return <NotFinishedYet lede="Finish your steps and submit, and we'll take it from there." />
   }
-  return <ApplicationInDone />
+  return course.flow === "online-three-step" ? <QuickEnrolDone /> : <ApplicationInDone />
 }

@@ -237,6 +237,30 @@ export const moduleMeta: Record<ModuleId, ModuleMeta> = {
     minutes: 1,
     timeLabel: "1 min",
   },
+  details: {
+    id: "details",
+    title: "Your details",
+    description: {
+      NZ: "The basics, so we know who's enrolling.",
+      AU: "The basics, so we know who's enrolling.",
+    },
+    minutes: 2,
+    timeLabel: "2 min",
+  },
+  "further-info": {
+    id: "further-info",
+    title: "A few more things",
+    description: {
+      NZ: "Your study and work so far, your USI and a photo of your ID.",
+      AU: "Your study and work so far, your USI and a photo of your ID.",
+    },
+    minutes: 4,
+    timeLabel: "4 min",
+    needs: {
+      NZ: "Your USI if you have it, and a driver licence or passport",
+      AU: "Your USI if you have it, and a driver licence or passport",
+    },
+  },
 }
 
 const countryModules: Record<Country, ModuleId[]> = {
@@ -271,6 +295,7 @@ const flowModules: Record<Exclude<FlowId, "nz-baseline">, ModuleId[]> = {
     "money",
     "sign",
   ],
+  "online-three-step": ["details", "further-info", "pay"],
 }
 
 export function modulesForFlow(course: CourseConfig): ModuleId[] {

@@ -7,7 +7,7 @@ import { Suspense, useEffect, useState } from "react"
 import { WhatsAppChat } from "@/components/whatsapp/chat"
 import { useApplication } from "@/lib/application/context"
 import { returningFixture } from "@/lib/application/reducer"
-import { brandOrder } from "@/lib/config/brands"
+import { whatsappBrands } from "@/lib/config/brands"
 import type { BrandId } from "@/lib/types"
 import type { Channel } from "@/lib/whatsapp/script"
 import { cn } from "@/lib/utils"
@@ -36,7 +36,7 @@ const channels: { id: Channel; label: string; title: string; note: string }[] = 
 ]
 
 function isBrandId(v: string | null): v is BrandId {
-  return !!v && (brandOrder as string[]).includes(v)
+  return !!v && (whatsappBrands as string[]).includes(v)
 }
 
 /** The returning fixture has these done; here they're still outstanding so the thread can confirm details and ask for the transcript. */

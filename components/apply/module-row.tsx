@@ -9,12 +9,14 @@ import {
   Check,
   ChefHat,
   ClipboardList,
+  Contact,
   CreditCard,
   FileText,
   Fingerprint,
   GraduationCap,
   HeartHandshake,
   Landmark,
+  ListChecks,
   Lock,
   MapPin,
   MessageSquareText,
@@ -51,6 +53,8 @@ export const moduleIcons: Record<ModuleId, LucideIcon> = {
   "work-history": Briefcase,
   "entry-statement": MessageSquareText,
   pay: CreditCard,
+  details: Contact,
+  "further-info": ListChecks,
 }
 
 export function StatusPill({ status, locked }: { status: ModuleStatus; locked?: boolean }) {
@@ -91,6 +95,7 @@ export function ModuleRow({
   compact,
   highlight,
   basePath = "/apply/ready",
+  title,
   description,
   showTime = true,
 }: {
@@ -101,6 +106,8 @@ export function ModuleRow({
   compact?: boolean
   highlight?: boolean
   basePath?: string
+  /** Replaces the step's standard title. */
+  title?: string
   /** Replaces the step's standard description. */
   description?: string
   showTime?: boolean
@@ -119,7 +126,7 @@ export function ModuleRow({
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center gap-2">
-          <span className="truncate text-base font-semibold">{meta.title}</span>
+          <span className="truncate text-base font-semibold">{title ?? meta.title}</span>
           {showTime && (
             <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
               {meta.timeLabel}

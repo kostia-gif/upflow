@@ -1,6 +1,6 @@
 import { MAX_MAJORS, priceFor } from "@/lib/config/courses"
 import { addDays } from "@/lib/format"
-import type { Application, CourseConfig, PricingTier } from "@/lib/types"
+import type { Application, BrandConfig, CourseConfig, PricingTier } from "@/lib/types"
 
 export type PaymentPlan = NonNullable<Application["paymentPlan"]>
 
@@ -63,8 +63,32 @@ export function quoteFor(tier: PricingTier, plan: PaymentPlan): PlanQuote {
 export const PLAN_TITLES: Record<PaymentPlan, string> = {
   monthly: "Pay monthly",
   fortnightly: "Pay fortnightly",
+  weekly: "Pay weekly",
   upfront: "Pay upfront and save",
   contact: "Talk to me first",
+}
+
+/** What a single-price course costs on the chosen plan, e.g. "$168.46 a week". */
+export function planPriceLine(course: CourseConfig, plan: PaymentPlan): string | undefined {
+  const pricing = course.planPricing
+  if (!pricing) return undefined
+  if (plan === "upfront") return `${formatMoney(pricing.upfront)} once`
+  if (plan === "weekly") return `${formatMoney(pricing.weekly)} a week`
+  if (plan === "fortnightly") return `${formatMoney(pricing.fortnightly)} a fortnight`
+  return undefined
+}
+
+export type TransferDetails = { payId: string; accountName: string; bsb: string; account: string; reference: string }
+
+/** Placeholder bank details for the prototype. The reference ties a transfer back to the application. */
+export function transferDetailsFor(brand: BrandConfig, app: Application): TransferDetails {
+  return {
+    payId: `payments@${brand.id}.example`,
+    accountName: brand.name,
+    bsb: "123-456",
+    account: "1234 5678",
+    reference: app.id,
+  }
 }
 
 export function practicalLine(course: CourseConfig) {

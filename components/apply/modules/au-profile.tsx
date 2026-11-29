@@ -6,9 +6,12 @@ import { Segmented } from "@/components/apply/segmented"
 import { TextField } from "@/components/apply/text-field"
 import { WhyWeAsk } from "@/components/apply/why-we-ask"
 import { useApplication } from "@/lib/application/context"
+import type { Application } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { COUNTRIES, SelectField, YES_NO } from "./au"
 import type { ModuleProps } from "./types"
+
+type FieldsProps<T> = { value: T; onChange: (next: T) => void }
 
 const SCHOOL_LEVELS = ["Year 12", "Year 11", "Year 10", "Year 9", "Year 8 or below", "Never attended"]
 
@@ -29,37 +32,60 @@ const QUALIFICATIONS = [
 
 const isYear = (v: string) => /^(19|20)\d{2}$/.test(v)
 
-export function EducationModule({ onComplete }: ModuleProps) {
-  const [atSchool, setAtSchool] = useState<string>()
-  const [schoolLevel, setSchoolLevel] = useState("")
-  const [schoolYear, setSchoolYear] = useState("")
-  const [quals, setQuals] = useState<string[]>([])
-  const attended = schoolLevel !== NEVER_ATTENDED
-  const ready = !!atSchool && !!schoolLevel && (!attended || isYear(schoolYear)) && quals.length > 0
+export type EducationAnswers = { atSchool: string; schoolLevel: string; schoolYear: string; qualifications: string[] }
 
-  function toggleQual(q: string) {
-    setQuals((current) => {
-      if (q === NO_QUALIFICATION) return current.includes(q) ? [] : [q]
-      const rest = current.filter((x) => x !== NO_QUALIFICATION)
-      return rest.includes(q) ? rest.filter((x) => x !== q) : [...rest, q]
-    })
+export const emptyEducation: EducationAnswers = { atSchool: "", schoolLevel: "", schoolYear: "", qualifications: [] }
+
+const attendedSchool = (v: EducationAnswers) => v.schoolLevel !== NEVER_ATTENDED
+
+export function educationComplete(v: EducationAnswers) {
+  return !!v.atSchool && !!v.schoolLevel && (!attendedSchool(v) || isYear(v.schoolYear)) && v.qualifications.length > 0
+}
+
+export function educationData(v: EducationAnswers): Record<string, string> {
+  return {
+    atSchool: v.atSchool,
+    schoolLevel: v.schoolLevel,
+    schoolYear: attendedSchool(v) ? v.schoolYear : "",
+    qualifications: v.qualifications.join(", "),
+  }
+}
+
+export function EducationFields({ value, onChange }: FieldsProps<EducationAnswers>) {
+  function toggleQualification(q: string) {
+    const current = value.qualifications
+    const rest = current.filter((x) => x !== NO_QUALIFICATION)
+    const next =
+      q === NO_QUALIFICATION
+        ? current.includes(q)
+          ? []
+          : [q]
+        : rest.includes(q)
+          ? rest.filter((x) => x !== q)
+          : [...rest, q]
+    onChange({ ...value, qualifications: next })
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <Segmented label="Are you still at school?" options={YES_NO} value={atSchool} onChange={setAtSchool} />
+    <>
+      <Segmented
+        label="Are you still at school?"
+        options={YES_NO}
+        value={value.atSchool || undefined}
+        onChange={(atSchool) => onChange({ ...value, atSchool })}
+      />
       <SelectField
         id="education-school-level"
         label="Highest school level you completed"
-        value={schoolLevel}
-        onChange={setSchoolLevel}
+        value={value.schoolLevel}
+        onChange={(schoolLevel) => onChange({ ...value, schoolLevel })}
         options={SCHOOL_LEVELS}
       />
-      {attended && (
+      {attendedSchool(value) && (
         <TextField
           label="Year you completed it"
-          value={schoolYear}
-          onChange={(v) => setSchoolYear(v.replace(/\D/g, "").slice(0, 4))}
+          value={value.schoolYear}
+          onChange={(v) => onChange({ ...value, schoolYear: v.replace(/\D/g, "").slice(0, 4) })}
           inputMode="numeric"
           maxLength={4}
           placeholder="e.g. 2012"
@@ -72,13 +98,13 @@ export function EducationModule({ onComplete }: ModuleProps) {
         <p className="text-sm text-muted-foreground">Pick all that apply.</p>
         <div className="flex flex-wrap gap-2">
           {QUALIFICATIONS.map((q) => {
-            const active = quals.includes(q)
+            const active = value.qualifications.includes(q)
             return (
               <button
                 key={q}
                 type="button"
                 aria-pressed={active}
-                onClick={() => toggleQual(q)}
+                onClick={() => toggleQualification(q)}
                 className={cn(
                   "min-h-11 rounded-full border-2 px-4 text-sm font-medium transition-colors",
                   active
@@ -92,22 +118,21 @@ export function EducationModule({ onComplete }: ModuleProps) {
           })}
         </div>
       </fieldset>
+    </>
+  )
+}
+
+export function EducationModule({ onComplete }: ModuleProps) {
+  const [answers, setAnswers] = useState(emptyEducation)
+  return (
+    <div className="flex flex-col gap-6">
+      <EducationFields value={answers} onChange={setAnswers} />
       <WhyWeAsk>
         {
           "It tells us where you're starting from and whether earlier study could count as credit. It's also part of what we report to the government."
         }
       </WhyWeAsk>
-      <PrimaryButton
-        disabled={!ready}
-        onClick={() =>
-          onComplete("done", {
-            atSchool: atSchool ?? "",
-            schoolLevel,
-            schoolYear: attended ? schoolYear : "",
-            qualifications: quals.join(", "),
-          })
-        }
-      >
+      <PrimaryButton disabled={!educationComplete(answers)} onClick={() => onComplete("done", educationData(answers))}>
         Next
       </PrimaryButton>
     </div>
@@ -136,43 +161,57 @@ const STUDY_REASONS = [
   "Other",
 ]
 
-export function WorkGoalsModule({ onComplete }: ModuleProps) {
-  const [employment, setEmployment] = useState("")
-  const [occupation, setOccupation] = useState("")
-  const [studyReason, setStudyReason] = useState("")
+export type WorkAnswers = { employment: string; occupation: string; studyReason: string }
 
+export const emptyWork: WorkAnswers = { employment: "", occupation: "", studyReason: "" }
+
+export function workComplete(v: WorkAnswers) {
+  return !!v.employment && !!v.studyReason
+}
+
+export function workData(v: WorkAnswers): Record<string, string> {
+  return { employment: v.employment, occupation: v.occupation.trim(), studyReason: v.studyReason }
+}
+
+export function WorkFields({ value, onChange }: FieldsProps<WorkAnswers>) {
   return (
-    <div className="flex flex-col gap-6">
+    <>
       <SelectField
         id="work-employment"
         label="Employment status"
-        value={employment}
-        onChange={setEmployment}
+        value={value.employment}
+        onChange={(employment) => onChange({ ...value, employment })}
         options={EMPLOYMENT}
       />
       <TextField
         label="Occupation"
-        value={occupation}
-        onChange={setOccupation}
+        value={value.occupation}
+        onChange={(occupation) => onChange({ ...value, occupation })}
         autoComplete="organization-title"
         helper="Leave this blank if you're not working."
       />
       <SelectField
         id="work-reason"
         label="Main reason for studying"
-        value={studyReason}
-        onChange={setStudyReason}
+        value={value.studyReason}
+        onChange={(studyReason) => onChange({ ...value, studyReason })}
         options={STUDY_REASONS}
       />
+    </>
+  )
+}
+
+export function WorkGoalsModule({ onComplete }: ModuleProps) {
+  const [answers, setAnswers] = useState(emptyWork)
+  return (
+    <div className="flex flex-col gap-6">
+      <WorkFields value={answers} onChange={setAnswers} />
       <WhyWeAsk>
         {
           "So your advisor knows what you're working towards. It's also part of what we report to the government."
         }
       </WhyWeAsk>
-      <PrimaryButton
-        disabled={!employment || !studyReason}
-        onClick={() => onComplete("done", { employment, occupation: occupation.trim(), studyReason })}
-      >
+      <PrimaryButton disabled={!workComplete(answers)} onClick={() => onComplete("done", workData(answers))}>
         Next
       </PrimaryButton>
     </div>
@@ -188,76 +227,104 @@ const CITIZENSHIP = [
   "Other",
 ]
 
-export function AboutYouModule({ onComplete }: ModuleProps) {
-  const { app, dispatch } = useApplication()
-  const [countryOfBirth, setCountryOfBirth] = useState(app.moduleData.usi?.countryOfBirth ?? "")
-  const [citizenship, setCitizenship] = useState(
-    app.citizenship && CITIZENSHIP.includes(app.citizenship) ? app.citizenship : "",
-  )
-  const [indigenous, setIndigenous] = useState<string>()
-  const [otherLanguage, setOtherLanguage] = useState<string>()
-  const [language, setLanguage] = useState("")
-  const [englishLevel, setEnglishLevel] = useState<string>()
-  const speaksOtherLanguage = otherLanguage === "Yes"
+export type AboutYouAnswers = {
+  countryOfBirth: string
+  citizenship: string
+  indigenous: string
+  otherLanguage: string
+  language: string
+  englishLevel: string
+}
 
-  const ready =
-    !!countryOfBirth &&
-    !!citizenship &&
-    !!indigenous &&
-    !!otherLanguage &&
-    (!speaksOtherLanguage || !!language.trim()) &&
-    !!englishLevel
-
-  function finish() {
-    dispatch({ type: "SET_FIELDS", fields: { citizenship } })
-    onComplete("done", {
-      countryOfBirth,
-      citizenship,
-      indigenous: indigenous ?? "",
-      otherLanguage: otherLanguage ?? "",
-      language: speaksOtherLanguage ? language.trim() : "",
-      englishLevel: englishLevel ?? "",
-    })
+/** Starts from anything already given elsewhere, so nobody answers twice. */
+export function initialAboutYou(app: Application): AboutYouAnswers {
+  return {
+    countryOfBirth: app.moduleData.usi?.countryOfBirth ?? "",
+    citizenship: app.citizenship && CITIZENSHIP.includes(app.citizenship) ? app.citizenship : "",
+    indigenous: "",
+    otherLanguage: "",
+    language: "",
+    englishLevel: "",
   }
+}
 
+const speaksOtherLanguage = (v: AboutYouAnswers) => v.otherLanguage === "Yes"
+
+export function aboutYouComplete(v: AboutYouAnswers) {
   return (
-    <div className="flex flex-col gap-6">
+    !!v.countryOfBirth &&
+    !!v.citizenship &&
+    !!v.indigenous &&
+    !!v.otherLanguage &&
+    (!speaksOtherLanguage(v) || !!v.language.trim()) &&
+    !!v.englishLevel
+  )
+}
+
+export function aboutYouData(v: AboutYouAnswers): Record<string, string> {
+  return { ...v, language: speaksOtherLanguage(v) ? v.language.trim() : "" }
+}
+
+export function AboutYouFields({ value, onChange }: FieldsProps<AboutYouAnswers>) {
+  return (
+    <>
       <SelectField
         id="about-country"
         label="Country of birth"
-        value={countryOfBirth}
-        onChange={setCountryOfBirth}
+        value={value.countryOfBirth}
+        onChange={(countryOfBirth) => onChange({ ...value, countryOfBirth })}
         options={COUNTRIES}
       />
       <SelectField
         id="about-citizenship"
         label="Citizenship status"
-        value={citizenship}
-        onChange={setCitizenship}
+        value={value.citizenship}
+        onChange={(citizenship) => onChange({ ...value, citizenship })}
         options={CITIZENSHIP}
       />
       <Segmented
         label="Are you of Aboriginal or Torres Strait Islander origin?"
         options={["No", "Aboriginal", "Torres Strait Islander", "Both"]}
-        value={indigenous}
-        onChange={setIndigenous}
+        value={value.indigenous || undefined}
+        onChange={(indigenous) => onChange({ ...value, indigenous })}
       />
       <Segmented
         label="Do you speak a language other than English at home?"
         options={YES_NO}
-        value={otherLanguage}
-        onChange={setOtherLanguage}
+        value={value.otherLanguage || undefined}
+        onChange={(otherLanguage) => onChange({ ...value, otherLanguage })}
       />
-      {speaksOtherLanguage && (
-        <TextField label="Which language?" value={language} onChange={setLanguage} autoComplete="off" />
+      {speaksOtherLanguage(value) && (
+        <TextField
+          label="Which language?"
+          value={value.language}
+          onChange={(language) => onChange({ ...value, language })}
+          autoComplete="off"
+        />
       )}
       <Segmented
         label="How well do you speak English?"
         options={["Very well", "Well", "Not well", "Not at all"]}
-        value={englishLevel}
-        onChange={setEnglishLevel}
+        value={value.englishLevel || undefined}
+        onChange={(englishLevel) => onChange({ ...value, englishLevel })}
       />
-      <PrimaryButton disabled={!ready} onClick={finish}>
+    </>
+  )
+}
+
+export function AboutYouModule({ onComplete }: ModuleProps) {
+  const { app, dispatch } = useApplication()
+  const [answers, setAnswers] = useState(() => initialAboutYou(app))
+
+  function finish() {
+    dispatch({ type: "SET_FIELDS", fields: { citizenship: answers.citizenship } })
+    onComplete("done", aboutYouData(answers))
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <AboutYouFields value={answers} onChange={setAnswers} />
+      <PrimaryButton disabled={!aboutYouComplete(answers)} onClick={finish}>
         Next
       </PrimaryButton>
     </div>

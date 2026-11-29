@@ -11,6 +11,15 @@ export const reps: Rep[] = [
     phone: "#",
   },
   {
+    id: "jordan",
+    name: "Jordan",
+    role: "Course consultant",
+    brand: "monarch",
+    photo: "/reps/jordan.png",
+    whatsapp: "#",
+    phone: "#",
+  },
+  {
     id: "matt",
     name: "Matt",
     role: "Course advisor",

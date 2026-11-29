@@ -1,6 +1,6 @@
 export type Country = "NZ" | "AU"
 
-export type BrandId = "aipc" | "nzma" | "elite" | "yoobee"
+export type BrandId = "aipc" | "monarch" | "nzma" | "elite" | "yoobee"
 
 export type BrandConfig = {
   id: BrandId
@@ -45,8 +45,19 @@ export type ModuleId =
   | "work-history"
   | "entry-statement"
   | "pay"
+  | "details"
+  | "further-info"
 
-export type FlowId = "nz-baseline" | "online-enrol-pay" | "online-apply-assess"
+export type FlowId = "nz-baseline" | "online-enrol-pay" | "online-apply-assess" | "online-three-step"
+
+/** A single-price course: one upfront price, or the same course paid weekly or fortnightly. */
+export type PlanPricing = {
+  upfront: number
+  /** How the upfront saving is advertised, e.g. "20%". */
+  upfrontSaving: string
+  weekly: number
+  fortnightly: number
+}
 
 export type PricingTier = {
   majorsPaid: number
@@ -89,6 +100,7 @@ export type CourseConfig = {
   orientation: string
   majors?: { id: string; title: string }[]
   pricing?: PricingTier[]
+  planPricing?: PlanPricing
   practical?: { sessions: number; each: number }
 }
 
@@ -137,7 +149,7 @@ export type Application = {
   remindLabel?: string
   remindChannel?: "sms" | "whatsapp"
   majors?: string[]
-  paymentPlan?: "upfront" | "monthly" | "fortnightly" | "contact"
+  paymentPlan?: "upfront" | "monthly" | "fortnightly" | "weekly" | "contact"
   offerCode?: string
   pathway?: "aipc-bachelor" | "counselling-bachelor" | "other-bachelor" | "none"
   studyMode?: "online" | "sydney"

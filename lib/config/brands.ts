@@ -22,6 +22,25 @@ export const brands: Record<BrandId, BrandConfig> = {
     defaultAdvisor: "priya",
     coursePageUrl: `${SITE}/courses/counselling/master-of-counselling`,
   },
+  monarch: {
+    id: "monarch",
+    country: "AU",
+    name: "Monarch Institute",
+    shortName: "Monarch",
+    logo: "/brands/monarch.svg",
+    primary: "#13254A",
+    primaryForeground: "#FFFFFF",
+    accent: "#1FD1C1",
+    soft: "#E8EEF4",
+    headingFont: "outfit",
+    greeting: "Hi",
+    applyCta: "Continue",
+    supportPhone: "1300 738 955",
+    tutorVideoPoster: "/images/monarch-poster.png",
+    tutorVideoCaption: "Alex, Course Lead — what your first week looks like",
+    defaultAdvisor: "jordan",
+    coursePageUrl: `${SITE}/courses/technology/diploma-of-artificial-intelligence`,
+  },
   nzma: {
     id: "nzma",
     country: "NZ",
@@ -81,7 +100,10 @@ export const brands: Record<BrandId, BrandConfig> = {
   },
 }
 
-export const brandOrder: BrandId[] = ["aipc", "nzma", "elite", "yoobee"]
+export const brandOrder: BrandId[] = ["aipc", "monarch", "nzma", "elite", "yoobee"]
+
+/** Brands that have a "Continue in WhatsApp" thread in the prototype. */
+export const whatsappBrands: BrandId[] = ["aipc", "nzma", "elite", "yoobee"]
 
 export function getBrand(id: BrandId): BrandConfig {
   return brands[id]

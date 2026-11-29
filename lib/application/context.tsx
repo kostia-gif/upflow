@@ -5,6 +5,7 @@ import { getBrand } from "@/lib/config/brands"
 import { resolveCourse } from "@/lib/config/courses"
 import { moduleMeta, totalMinutesFor } from "@/lib/config/modules"
 import { getRep } from "@/lib/config/reps"
+import { preStepCount } from "@/lib/enrol/routes"
 import type { Application, BrandConfig, CourseConfig, ModuleId, Rep } from "@/lib/types"
 import {
   initialState,
@@ -72,7 +73,7 @@ export function ApplicationProvider({ children }: { children: ReactNode }) {
     const course = resolveCourse(app, legacy)
     const modules = moduleList(app, legacy)
     const minutesLeft = modules.filter((m) => !isComplete(app, m)).reduce((sum, m) => sum + moduleMeta[m].minutes, 0)
-    const applySteps = course.flow === "online-enrol-pay" ? 4 : 3
+    const applySteps = preStepCount(course.flow)
     const totalMinutes = totalMinutesFor(course, brand.country)
     return {
       state,

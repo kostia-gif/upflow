@@ -87,9 +87,9 @@ const ID_TYPES = [
   "Visa with overseas passport",
 ]
 
-const isUsi = (v: string) => /^[A-Z0-9]{10}$/.test(v)
+export const isUsi = (v: string) => /^[A-Z0-9]{10}$/.test(v)
 
-function UsiField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+export function UsiField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
     <TextField
       label="Your USI"
@@ -255,7 +255,7 @@ export function UsiModule({ onComplete }: ModuleProps) {
   )
 }
 
-const DISABILITY_TYPES = [
+export const DISABILITY_TYPES = [
   "Hearing",
   "Physical",
   "Intellectual",

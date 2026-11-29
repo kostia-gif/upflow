@@ -3,9 +3,19 @@
 import Link from "next/link"
 import { Loader2 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
-import { Checkbox } from "@/components/ui/checkbox"
+import { AgreementChecks, allAgreed, type Agreement } from "@/components/apply/agreement-checks"
+import {
+  emptyPaymentMethod,
+  isBankTransfer,
+  isDirectDebit,
+  isWallet,
+  paymentAuthority,
+  paymentMethodLabel,
+  PaymentMethodPicker,
+  paymentMethodReady,
+  type PaymentKind,
+} from "@/components/apply/payment-method"
 import { PrimaryButton } from "@/components/apply/primitives"
-import { TextField } from "@/components/apply/text-field"
 import { useApplication } from "@/lib/application/context"
 import { moduleMeta } from "@/lib/config/modules"
 import {
@@ -15,19 +25,22 @@ import {
   quoteFor,
   selectedMajors,
   tierFor,
+  transferDetailsFor,
 } from "@/lib/enrol/pricing"
 import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 import { finalStepBlockers } from "@/lib/enrol/steps"
 import type { ModuleProps } from "./types"
 
 const PROCESSING_MS = 1500
-const MOCK_LAST_FOUR = "4242"
+
+/** Stored on the pay step when the applicant will send a bank transfer after enrolling. */
+export const BANK_TRANSFER_METHOD = "bank-transfer"
 
 const linkClass = "font-medium text-brand underline-offset-4 hover:underline"
 
 export function PayModule({ onComplete }: ModuleProps) {
-  const { app, course, rep, modules, dispatch } = useApplication()
-  const [card, setCard] = useState({ number: "", expiry: "", cvc: "", name: "" })
+  const { app, brand, course, rep, modules, dispatch } = useApplication()
+  const [payment, setPayment] = useState(emptyPaymentMethod)
   const [agreed, setAgreed] = useState<Record<string, boolean>>({})
   const [processing, setProcessing] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -77,19 +90,26 @@ export function PayModule({ onComplete }: ModuleProps) {
   const byCall = plan === "contact"
   const advisor = rep?.name ?? "Your advisor"
   const practical = practicalLine(course)
+  const kind: PaymentKind = plan === "upfront" ? "one-off" : "instalments"
+  const byTransfer = !byCall && isBankTransfer(payment, kind)
+  const today = formatMoney(quote.today)
 
-  const agreements = [
+  const authority = byCall ? undefined : paymentAuthority(payment, kind, brand.shortName)
+  const agreements: Agreement[] = [
     { id: "truth", label: "What I've told you is true, and I've read the Student Agreement and Privacy Notice." },
     { id: "device", label: "I have a device and internet connection I can study on." },
-    ...(byCall ? [] : [{ id: "card", label: "This is my card, or I have the cardholder's permission." }]),
+    ...(authority ? [authority] : []),
   ]
-  const allAgreed = agreements.every((a) => agreed[a.id])
-  const cardFilled = Object.values(card).every((v) => v.trim())
-  const ready = allAgreed && (byCall || cardFilled)
+  const ready = allAgreed(agreements, agreed) && (byCall || paymentMethodReady(payment, kind))
 
   function finishPaid() {
     dispatch({ type: "SET_FIELDS", fields: { paidAt: new Date().toISOString() } })
-    onComplete("done", { plan: plan as string, amount: String(quote.today), lastFour: MOCK_LAST_FOUR })
+    onComplete("done", {
+      plan: plan as string,
+      amount: String(quote.today),
+      method: payment.method ?? "",
+      methodLabel: paymentMethodLabel(payment, kind),
+    })
   }
 
   function pay() {
@@ -97,7 +117,11 @@ export function PayModule({ onComplete }: ModuleProps) {
     timer.current = setTimeout(finishPaid, PROCESSING_MS)
   }
 
-  const setCardField = (k: keyof typeof card) => (v: string) => setCard((c) => ({ ...c, [k]: v }))
+  const payLabel = isWallet(payment.method)
+    ? `Enrol and pay ${today} with ${paymentMethodLabel(payment, kind)}`
+    : isDirectDebit(payment, kind)
+      ? `Enrol and pay ${today} by direct debit`
+      : `Enrol and pay ${today} today`
 
   return (
     <div className="flex flex-col gap-6">
@@ -127,7 +151,7 @@ export function PayModule({ onComplete }: ModuleProps) {
           <dt className="text-muted-foreground">Plan</dt>
           <dd className="font-medium">{PLAN_TITLES[plan]}</dd>
           <dt className="text-muted-foreground">Today</dt>
-          <dd className="font-medium">{byCall ? "Nothing to pay" : formatMoney(quote.today)}</dd>
+          <dd className="font-medium">{byCall ? "Nothing to pay" : today}</dd>
           {quote.instalments && (
             <>
               <dt className="text-muted-foreground">Then</dt>
@@ -158,64 +182,43 @@ export function PayModule({ onComplete }: ModuleProps) {
       </section>
 
       {!byCall && (
-        <section aria-labelledby="card-details" className="flex flex-col gap-4">
+        <section aria-labelledby="payment-method" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="card-details" className="text-sm font-semibold">
-              Card details
+            <h2 id="payment-method" className="text-sm font-semibold">
+              How do you want to pay?
             </h2>
             <span className="rounded-full bg-warning-soft px-2.5 py-1 text-xs font-medium text-warning">
               Test mode, no payment is taken
             </span>
           </div>
-          <TextField
-            label="Card number"
-            value={card.number}
-            onChange={setCardField("number")}
-            inputMode="numeric"
-            autoComplete="off"
-            placeholder="1234 1234 1234 1234"
+          <PaymentMethodPicker
+            kind={kind}
+            value={payment}
+            onChange={setPayment}
+            transfer={transferDetailsFor(brand, app)}
           />
-          <div className="grid grid-cols-2 gap-3">
-            <TextField
-              label="Expiry"
-              value={card.expiry}
-              onChange={setCardField("expiry")}
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder="MM / YY"
-            />
-            <TextField
-              label="CVC"
-              value={card.cvc}
-              onChange={setCardField("cvc")}
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder="123"
-            />
-          </div>
-          <TextField label="Name on card" value={card.name} onChange={setCardField("name")} autoComplete="off" />
         </section>
       )}
 
-      <div className="flex flex-col gap-2">
-        {agreements.map((a) => (
-          <label key={a.id} className="flex items-start gap-3 rounded-2xl bg-muted p-4 text-sm leading-relaxed">
-            <Checkbox
-              checked={!!agreed[a.id]}
-              onCheckedChange={(v) => setAgreed((x) => ({ ...x, [a.id]: v === true }))}
-              className="mt-0.5"
-            />
-            <span>{a.label}</span>
-          </label>
-        ))}
-      </div>
+      <AgreementChecks items={agreements} checked={agreed} onChange={setAgreed} />
 
       {byCall ? (
+        <PrimaryButton disabled={!ready} onClick={() => onComplete("sent", { plan })}>
+          Enrol, {rep?.name ?? "my advisor"} will call me about payment
+        </PrimaryButton>
+      ) : byTransfer ? (
         <PrimaryButton
           disabled={!ready}
-          onClick={() => onComplete("sent", { plan })}
+          onClick={() =>
+            onComplete("sent", {
+              plan,
+              amount: String(quote.today),
+              method: BANK_TRANSFER_METHOD,
+              methodLabel: paymentMethodLabel(payment, kind),
+            })
+          }
         >
-          Enrol, {rep?.name ?? "my advisor"} will call me about payment
+          Enrol, I&apos;ll transfer {today}
         </PrimaryButton>
       ) : (
         <PrimaryButton arrow={false} disabled={!ready || processing} onClick={pay}>
@@ -223,8 +226,10 @@ export function PayModule({ onComplete }: ModuleProps) {
             <>
               <Loader2 className="size-5 animate-spin" aria-hidden /> Processing
             </>
+          ) : payment.method ? (
+            payLabel
           ) : (
-            `Enrol and pay ${formatMoney(quote.today)} today`
+            "Choose how to pay"
           )}
         </PrimaryButton>
       )}
