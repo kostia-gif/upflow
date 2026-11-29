@@ -262,10 +262,8 @@ const flowModules: Record<Exclude<FlowId, "nz-baseline">, ModuleId[]> = {
   "online-enrol-pay": ["address", "education", "work-goals", "usi", "support-needs", "about-you", "pay"],
   "online-apply-assess": [
     "address",
-    "education",
     "degree",
     "work-history",
-    "work-goals",
     "entry-statement",
     "usi",
     "support-needs",
