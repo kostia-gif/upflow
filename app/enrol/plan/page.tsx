@@ -21,7 +21,7 @@ import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 
 export default function EnrolPlanPage() {
   const router = useRouter()
-  const { app, course, rep, totalSteps, hydrated, dispatch } = useApplication()
+  const { app, course, rep, totalSteps, hydrated, nextModule, dispatch } = useApplication()
   const [codeOpened, setCodeOpened] = useState(false)
   const codeOpen = codeOpened || !!app.offerCode
   const tier = tierFor(course, app)
@@ -78,7 +78,10 @@ export default function EnrolPlanPage() {
       lede={`${orderLabel((app.majors ?? []).length)}. Pick the way that suits you.`}
       cta="Continue"
       ctaDisabled={!app.paymentPlan}
-      onCta={() => router.push(ENROL_STEPS_PATH)}
+      onCta={() => {
+        const next = nextModule()
+        router.push(next ? `${ENROL_STEPS_PATH}/${next}` : ENROL_STEPS_PATH)
+      }}
       footer={<p className="text-center text-xs text-muted-foreground">You pay on the last step, not now.</p>}
     >
       <div className="flex flex-col gap-5">
