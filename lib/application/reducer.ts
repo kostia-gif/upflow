@@ -112,7 +112,7 @@ function spine2ReturningFixture(base: Application, course: CourseConfig): Applic
     },
   }
   if (course.flow === "online-enrol-pay") {
-    return { ...shared, majors: (course.majors ?? []).slice(0, 2).map((m) => m.id), paymentPlan: "monthly" }
+    return { ...shared, majors: (course.majors ?? []).slice(0, 2).map((m) => m.id) }
   }
   return {
     ...shared,

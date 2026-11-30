@@ -15,18 +15,11 @@ import {
   paymentMethodReady,
   type PaymentKind,
 } from "@/components/apply/payment-method"
+import { chosenTierPlan, PlanOptions } from "@/components/apply/plan-options"
 import { PrimaryButton } from "@/components/apply/primitives"
 import { useApplication } from "@/lib/application/context"
 import { moduleMeta } from "@/lib/config/modules"
-import {
-  formatMoney,
-  PLAN_TITLES,
-  practicalLine,
-  quoteFor,
-  selectedMajors,
-  tierFor,
-  transferDetailsFor,
-} from "@/lib/enrol/pricing"
+import { formatMoney, practicalLine, quoteFor, selectedMajors, tierFor, transferDetailsFor } from "@/lib/enrol/pricing"
 import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 import { finalStepBlockers } from "@/lib/enrol/steps"
 import type { ModuleProps } from "./types"
@@ -54,7 +47,6 @@ export function PayModule({ onComplete }: ModuleProps) {
 
   const blockers = finalStepBlockers(app, course, modules)
   const tier = tierFor(course, app)
-  const plan = app.paymentPlan
 
   if (blockers.length > 0) {
     return (
@@ -74,38 +66,34 @@ export function PayModule({ onComplete }: ModuleProps) {
     )
   }
 
-  if (!tier || !plan) {
-    return (
-      <div className="flex flex-col gap-2 rounded-2xl bg-muted p-4 text-sm leading-relaxed">
-        <p className="font-semibold">Choose how to pay first</p>
-        <Link href="/enrol/plan" className={`${linkClass} w-fit`}>
-          See the payment options
-        </Link>
-      </div>
-    )
+  if (!tier) {
+    return <p className="rounded-2xl bg-muted p-4 text-sm">This course doesn&apos;t have payment options set up.</p>
   }
 
-  const quote = quoteFor(tier, plan)
+  const plan = chosenTierPlan(app.paymentPlan)
+  const quote = plan ? quoteFor(tier, plan) : undefined
   const majors = selectedMajors(course, app)
   const byCall = plan === "contact"
+  const paying = !!plan && !byCall
   const advisor = rep?.name ?? "Your advisor"
   const practical = practicalLine(course)
   const kind: PaymentKind = plan === "upfront" ? "one-off" : "instalments"
-  const byTransfer = !byCall && isBankTransfer(payment, kind)
-  const today = formatMoney(quote.today)
+  const byTransfer = paying && isBankTransfer(payment, kind)
+  const today = quote ? formatMoney(quote.today) : ""
 
-  const authority = byCall ? undefined : paymentAuthority(payment, kind, brand.shortName)
+  const authority = paying ? paymentAuthority(payment, kind, brand.shortName) : undefined
   const agreements: Agreement[] = [
     { id: "truth", label: "What I've told you is true, and I've read the Student Agreement and Privacy Notice." },
     { id: "device", label: "I have a device and internet connection I can study on." },
     ...(authority ? [authority] : []),
   ]
-  const ready = allAgreed(agreements, agreed) && (byCall || paymentMethodReady(payment, kind))
+  const ready = !!plan && allAgreed(agreements, agreed) && (byCall || paymentMethodReady(payment, kind))
 
   function finishPaid() {
+    if (!plan || !quote) return
     dispatch({ type: "SET_FIELDS", fields: { paidAt: new Date().toISOString() } })
     onComplete("done", {
-      plan: plan as string,
+      plan,
       amount: String(quote.today),
       method: payment.method ?? "",
       methodLabel: paymentMethodLabel(payment, kind),
@@ -130,9 +118,11 @@ export function PayModule({ onComplete }: ModuleProps) {
           <h2 id="order-summary" className="text-sm font-semibold">
             Your order
           </h2>
-          <Link href="/enrol/plan" className={`text-sm ${linkClass}`}>
-            Change
-          </Link>
+          {(course.majors?.length ?? 0) > 0 && (
+            <Link href="/enrol/build" className={`text-sm ${linkClass}`}>
+              Change
+            </Link>
+          )}
         </div>
         <ul className="flex flex-col gap-2 text-sm">
           <li className="font-semibold">{course.title}</li>
@@ -147,45 +137,60 @@ export function PayModule({ onComplete }: ModuleProps) {
             </li>
           ))}
         </ul>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 border-t border-border pt-3 text-sm">
-          <dt className="text-muted-foreground">Plan</dt>
-          <dd className="font-medium">{PLAN_TITLES[plan]}</dd>
-          <dt className="text-muted-foreground">Today</dt>
-          <dd className="font-medium">{byCall ? "Nothing to pay" : today}</dd>
-          {quote.instalments && (
-            <>
-              <dt className="text-muted-foreground">Then</dt>
-              <dd className="font-medium">
-                {quote.instalments.count - 1} {quote.instalments.adjective} payments of{" "}
-                {formatMoney(quote.instalments.each)}
-              </dd>
-            </>
-          )}
-          {!byCall && (
-            <>
+        {practical && (
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {practical} On campus, by video call, or by sending a recording.
+          </p>
+        )}
+      </section>
+
+      <section aria-labelledby="payment-plan" className="flex flex-col gap-4">
+        <h2 id="payment-plan" className="text-sm font-semibold">
+          How would you like to pay?
+        </h2>
+        <PlanOptions tier={tier} advisor={advisor} />
+      </section>
+
+      {plan && quote && (
+        <section aria-label="What you'll pay" className="rounded-2xl border border-border p-4 text-sm">
+          {byCall ? (
+            <p className="leading-relaxed">
+              {advisor} will call you about payment. Nothing is charged until you agree a plan.
+            </p>
+          ) : (
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+              <dt className="text-muted-foreground">Today</dt>
+              <dd className="font-medium">{today}</dd>
+              {quote.instalments && (
+                <>
+                  <dt className="text-muted-foreground">Then</dt>
+                  <dd className="font-medium">
+                    {quote.instalments.count - 1} {quote.instalments.adjective} payments of{" "}
+                    {formatMoney(quote.instalments.each)}
+                  </dd>
+                </>
+              )}
               <dt className="text-muted-foreground">Total</dt>
               <dd className="font-medium">
                 {formatMoney(quote.total)}
                 {plan === "upfront" && ` (saves ${formatMoney(quote.saving)})`}
               </dd>
-            </>
+              {app.offerCode && (
+                <>
+                  <dt className="text-muted-foreground">Offer code</dt>
+                  <dd className="font-medium">{app.offerCode}, applied at checkout</dd>
+                </>
+              )}
+            </dl>
           )}
-          {app.offerCode && (
-            <>
-              <dt className="text-muted-foreground">Offer code</dt>
-              <dd className="font-medium">{app.offerCode}, applied at checkout</dd>
-            </>
-          )}
-        </dl>
-        {byCall && <p className="text-sm">{advisor} will call you about payment. Nothing is charged until you agree a plan.</p>}
-        {practical && <p className="text-xs leading-relaxed text-muted-foreground">{practical}</p>}
-      </section>
+        </section>
+      )}
 
-      {!byCall && (
+      {paying && (
         <section aria-labelledby="payment-method" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="payment-method" className="text-sm font-semibold">
-              How do you want to pay?
+              Pay with
             </h2>
             <span className="rounded-full bg-warning-soft px-2.5 py-1 text-xs font-medium text-warning">
               Test mode, no payment is taken
@@ -203,15 +208,15 @@ export function PayModule({ onComplete }: ModuleProps) {
       <AgreementChecks items={agreements} checked={agreed} onChange={setAgreed} />
 
       {byCall ? (
-        <PrimaryButton disabled={!ready} onClick={() => onComplete("sent", { plan })}>
+        <PrimaryButton disabled={!ready} onClick={() => onComplete("sent", { plan: "contact" })}>
           Enrol, {rep?.name ?? "my advisor"} will call me about payment
         </PrimaryButton>
-      ) : byTransfer ? (
+      ) : byTransfer && quote ? (
         <PrimaryButton
           disabled={!ready}
           onClick={() =>
             onComplete("sent", {
-              plan,
+              plan: plan ?? "",
               amount: String(quote.today),
               method: BANK_TRANSFER_METHOD,
               methodLabel: paymentMethodLabel(payment, kind),
@@ -226,7 +231,7 @@ export function PayModule({ onComplete }: ModuleProps) {
             <>
               <Loader2 className="size-5 animate-spin" aria-hidden /> Processing
             </>
-          ) : payment.method ? (
+          ) : plan && payment.method ? (
             payLabel
           ) : (
             "Choose how to pay"

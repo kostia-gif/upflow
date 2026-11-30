@@ -231,8 +231,8 @@ export const moduleMeta: Record<ModuleId, ModuleMeta> = {
     id: "pay",
     title: "Pay and enrol",
     description: {
-      NZ: "Check your order and pay. Last step.",
-      AU: "Check your order and pay. Last step.",
+      NZ: "Check your order and choose how to pay. Last step.",
+      AU: "Check your order and choose how to pay. Last step.",
     },
     minutes: 1,
     timeLabel: "1 min",
