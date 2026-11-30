@@ -227,12 +227,22 @@ export const moduleMeta: Record<ModuleId, ModuleMeta> = {
     minutes: 4,
     timeLabel: "4 min",
   },
+  plan: {
+    id: "plan",
+    title: "Choose how to pay",
+    description: {
+      NZ: "Pick the plan that suits you. You pay on the next step.",
+      AU: "Pick the plan that suits you. You pay on the next step.",
+    },
+    minutes: 0.5,
+    timeLabel: "30 sec",
+  },
   pay: {
     id: "pay",
     title: "Pay and enrol",
     description: {
-      NZ: "Check your order and choose how to pay. Last step.",
-      AU: "Check your order and choose how to pay. Last step.",
+      NZ: "Check your order and pay. Last step.",
+      AU: "Check your order and pay. Last step.",
     },
     minutes: 1,
     timeLabel: "1 min",
@@ -283,7 +293,7 @@ export function modulesFor(course: CourseConfig, country: Country): ModuleId[] {
 }
 
 const flowModules: Record<Exclude<FlowId, "nz-baseline">, ModuleId[]> = {
-  "online-enrol-pay": ["address", "education", "work-goals", "usi", "support-needs", "about-you", "pay"],
+  "online-enrol-pay": ["address", "education", "work-goals", "usi", "support-needs", "about-you", "plan", "pay"],
   "online-apply-assess": [
     "address",
     "degree",

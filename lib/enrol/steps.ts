@@ -3,7 +3,14 @@ import type { Application, CourseConfig, FlowId, ModuleId } from "@/lib/types"
 
 /** Steps that must be fully done, not skipped, before the final step opens. */
 const MUST_BE_DONE: Partial<Record<FlowId, ModuleId[]>> = {
-  "online-enrol-pay": ["address"],
+  "online-enrol-pay": ["address", "plan"],
+}
+
+/** Choices the final step can't proceed without, so "remind me later" isn't offered on them. */
+const CANNOT_SET_ASIDE: ModuleId[] = ["plan"]
+
+export function canSetAside(id: ModuleId) {
+  return !CANNOT_SET_ASIDE.includes(id)
 }
 
 /**

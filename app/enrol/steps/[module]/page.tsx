@@ -12,7 +12,7 @@ import { useApplication } from "@/lib/application/context"
 import { moduleMeta } from "@/lib/config/modules"
 import { moduleDescription, moduleTitle } from "@/lib/enrol/copy"
 import { ENROL_STEPS_PATH, isLinearFlow } from "@/lib/enrol/routes"
-import { stepAfter } from "@/lib/enrol/steps"
+import { canSetAside, stepAfter } from "@/lib/enrol/steps"
 import type { ModuleId, ModuleStatus } from "@/lib/types"
 
 export default function EnrolModulePage() {
@@ -80,7 +80,7 @@ function EnrolModule({ id }: { id: ModuleId }) {
       )}
       <Component onComplete={onComplete} />
       {linear && <CallMeInstead />}
-      {!linear && !isLast && (
+      {!linear && !isLast && canSetAside(id) && (
         <div className="flex flex-col items-center gap-1 border-t border-border pt-5 text-center">
           <TextLink className="gap-1.5" href={`/enrol/finish-later?module=${id}`}>
             <BellRing className="size-4" aria-hidden /> Skip this step — remind me later
