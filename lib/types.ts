@@ -44,6 +44,7 @@ export type ModuleId =
   | "degree"
   | "work-history"
   | "entry-statement"
+  | "plan"
   | "pay"
   | "details"
   | "further-info"

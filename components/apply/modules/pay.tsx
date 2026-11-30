@@ -15,6 +15,7 @@ import {
   paymentMethodReady,
   type PaymentKind,
 } from "@/components/apply/payment-method"
+import { chosenTierPlan } from "@/components/apply/plan-options"
 import { PrimaryButton } from "@/components/apply/primitives"
 import { useApplication } from "@/lib/application/context"
 import { moduleMeta } from "@/lib/config/modules"
@@ -36,6 +37,8 @@ const PROCESSING_MS = 1500
 /** Stored on the pay step when the applicant will send a bank transfer after enrolling. */
 export const BANK_TRANSFER_METHOD = "bank-transfer"
 
+const PLAN_STEP_PATH = `${ENROL_STEPS_PATH}/plan`
+
 const linkClass = "font-medium text-brand underline-offset-4 hover:underline"
 
 export function PayModule({ onComplete }: ModuleProps) {
@@ -54,7 +57,7 @@ export function PayModule({ onComplete }: ModuleProps) {
 
   const blockers = finalStepBlockers(app, course, modules)
   const tier = tierFor(course, app)
-  const plan = app.paymentPlan
+  const plan = chosenTierPlan(app.paymentPlan)
 
   if (blockers.length > 0) {
     return (
@@ -78,7 +81,7 @@ export function PayModule({ onComplete }: ModuleProps) {
     return (
       <div className="flex flex-col gap-2 rounded-2xl bg-muted p-4 text-sm leading-relaxed">
         <p className="font-semibold">Choose how to pay first</p>
-        <Link href="/enrol/plan" className={`${linkClass} w-fit`}>
+        <Link href={PLAN_STEP_PATH} className={`${linkClass} w-fit`}>
           See the payment options
         </Link>
       </div>
@@ -130,9 +133,11 @@ export function PayModule({ onComplete }: ModuleProps) {
           <h2 id="order-summary" className="text-sm font-semibold">
             Your order
           </h2>
-          <Link href="/enrol/plan" className={`text-sm ${linkClass}`}>
-            Change
-          </Link>
+          {(course.majors?.length ?? 0) > 0 && (
+            <Link href="/enrol/build" className={`text-sm ${linkClass}`} aria-label="Change your order">
+              Change
+            </Link>
+          )}
         </div>
         <ul className="flex flex-col gap-2 text-sm">
           <li className="font-semibold">{course.title}</li>
@@ -147,7 +152,23 @@ export function PayModule({ onComplete }: ModuleProps) {
             </li>
           ))}
         </ul>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 border-t border-border pt-3 text-sm">
+        {practical && (
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {practical} On campus, by video call, or by sending a recording.
+          </p>
+        )}
+      </section>
+
+      <section aria-labelledby="payment-plan" className="flex flex-col gap-3 rounded-2xl border border-border p-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="payment-plan" className="text-sm font-semibold">
+            How you&apos;re paying
+          </h2>
+          <Link href={PLAN_STEP_PATH} className={`text-sm ${linkClass}`} aria-label="Change how you're paying">
+            Change
+          </Link>
+        </div>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
           <dt className="text-muted-foreground">Plan</dt>
           <dd className="font-medium">{PLAN_TITLES[plan]}</dd>
           <dt className="text-muted-foreground">Today</dt>
@@ -177,15 +198,18 @@ export function PayModule({ onComplete }: ModuleProps) {
             </>
           )}
         </dl>
-        {byCall && <p className="text-sm">{advisor} will call you about payment. Nothing is charged until you agree a plan.</p>}
-        {practical && <p className="text-xs leading-relaxed text-muted-foreground">{practical}</p>}
+        {byCall && (
+          <p className="text-sm leading-relaxed">
+            {advisor} will call you about payment. Nothing is charged until you agree a plan.
+          </p>
+        )}
       </section>
 
       {!byCall && (
         <section aria-labelledby="payment-method" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="payment-method" className="text-sm font-semibold">
-              How do you want to pay?
+              Pay with
             </h2>
             <span className="rounded-full bg-warning-soft px-2.5 py-1 text-xs font-medium text-warning">
               Test mode, no payment is taken
@@ -229,7 +253,7 @@ export function PayModule({ onComplete }: ModuleProps) {
           ) : payment.method ? (
             payLabel
           ) : (
-            "Choose how to pay"
+            "Choose what to pay with"
           )}
         </PrimaryButton>
       )}

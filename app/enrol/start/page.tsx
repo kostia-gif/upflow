@@ -13,7 +13,7 @@ import { STUDY_MODES, type StudyMode } from "@/lib/enrol/masters"
 
 const enrolNeeds = [
   { icon: Clock, text: "About 8 minutes" },
-  { icon: CreditCard, text: "A payment card" },
+  { icon: CreditCard, text: "A card, phone wallet or bank account to pay with" },
   { icon: Fingerprint, text: "Your USI if you have it (we can sort it if not)" },
 ]
 

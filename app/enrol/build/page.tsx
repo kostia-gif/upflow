@@ -7,11 +7,12 @@ import { StepFrame } from "@/components/apply/step-frame"
 import { useApplication } from "@/lib/application/context"
 import { MAX_MAJORS, priceFor } from "@/lib/config/courses"
 import { formatMoney, orderLabel } from "@/lib/enrol/pricing"
+import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 import { cn } from "@/lib/utils"
 
 export default function EnrolBuildPage() {
   const router = useRouter()
-  const { app, course, totalSteps, dispatch } = useApplication()
+  const { app, course, totalSteps, nextModule, dispatch } = useApplication()
   const majors = course.majors ?? []
   const selected = app.majors ?? []
   const tier = priceFor(course, selected.length)
@@ -23,9 +24,14 @@ export default function EnrolBuildPage() {
     dispatch({ type: "SET_FIELDS", fields: { majors: next } })
   }
 
+  function goToNextStep() {
+    const next = nextModule()
+    router.push(next ? `${ENROL_STEPS_PATH}/${next}` : ENROL_STEPS_PATH)
+  }
+
   function skip() {
     dispatch({ type: "SET_FIELDS", fields: { majors: [] } })
-    router.push("/enrol/plan")
+    goToNextStep()
   }
 
   return (
@@ -38,7 +44,7 @@ export default function EnrolBuildPage() {
       title="Add the specialisms you care about."
       lede="Advanced Study Majors go deeper in one area. Every one you add comes with a second one free. You can also add none."
       cta="Continue"
-      onCta={() => router.push("/enrol/plan")}
+      onCta={goToNextStep}
       secondary={<TextLink onClick={skip}>Skip, just the Diploma</TextLink>}
       footer={
         tier && (

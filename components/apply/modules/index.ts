@@ -9,6 +9,7 @@ import { DegreeModule, EntryStatementModule, WorkHistoryModule } from "./masters
 import { MastersFundingModule } from "./masters-funding"
 import { MoneyModule } from "./money"
 import { PayModule } from "./pay"
+import { PlanModule } from "./plan"
 import { DetailsModule, FurtherInfoModule, QuickPayModule } from "./quick-enrol"
 import { SchoolRecordModule } from "./school-record"
 import { SignModule } from "./sign"
@@ -44,6 +45,7 @@ export const moduleComponents: Record<ModuleId, ComponentType<ModuleProps>> = {
   degree: DegreeModule,
   "work-history": WorkHistoryModule,
   "entry-statement": EntryStatementModule,
+  plan: PlanModule,
   pay: PayModule,
   details: DetailsModule,
   "further-info": FurtherInfoModule,

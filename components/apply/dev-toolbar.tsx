@@ -40,10 +40,7 @@ function spine2Jumps(flow: FlowId) {
     ["/enrol/start", "Start"],
     ["/enrol/you", "Your details"],
     ...(flow === "online-enrol-pay"
-      ? [
-          ["/enrol/build", "Build your course"],
-          ["/enrol/plan", "Payment plan"],
-        ]
+      ? [["/enrol/build", "Build your course"]]
       : [["/enrol/way-in", "Your way in"]]),
     ["/enrol/steps", "Steps hub"],
     ["/enrol/done", "Done"],

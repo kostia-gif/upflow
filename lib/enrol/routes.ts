@@ -11,7 +11,7 @@ export function preStepsPath(course: CourseConfig) {
 /** Screens that come before the step list, counted in the progress bar. */
 const PRE_STEPS: Record<FlowId, number> = {
   "nz-baseline": 3,
-  "online-enrol-pay": 4,
+  "online-enrol-pay": 3,
   "online-apply-assess": 3,
   "online-three-step": 0,
 }
