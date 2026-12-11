@@ -4,12 +4,12 @@ import { BookOpen, LogIn, PhoneCall, type LucideIcon } from "lucide-react"
 import { toast } from "sonner"
 import { BANK_TRANSFER_METHOD } from "@/components/apply/modules/pay"
 import { Eyebrow, Lede, PrimaryButton, TextLink, Title } from "@/components/apply/primitives"
-import { AdvisorCard } from "@/components/apply/rep-card"
+import { AdvisorCard } from "@/components/apply/advisor-card"
 import { StatusTracker } from "@/components/apply/status-tracker"
 import { StepFrame } from "@/components/apply/step-frame"
 import { useApplication } from "@/lib/application/context"
 import { isComplete } from "@/lib/application/reducer"
-import { advisorWording } from "@/lib/enrol/advisor"
+import { advisorWording, replyAnyTime } from "@/lib/application/advisor"
 import { formatMoney, nextPaymentDate, PLAN_TITLES, quoteFor, tierFor, transferDetailsFor } from "@/lib/enrol/pricing"
 import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 import { formatDayMonth } from "@/lib/format"
@@ -139,7 +139,7 @@ function EnrolledDone() {
           : "Nothing for you to do right now. We'll text you if we need anything."}
       </StillWithUs>
 
-      <AdvisorCard intro="Questions before you start? Just ask" />
+      <AdvisorCard title="Questions before you start?" detail={replyAnyTime(rep, "text")} />
 
       <div className="flex justify-center">
         <TextLink href="/">Back to {brand.shortName}</TextLink>
@@ -169,7 +169,7 @@ function ApplicationInDone() {
         Admissions can start without these. We&apos;ll text you about anything still to send.
       </StillWithUs>
 
-      <AdvisorCard intro="Questions while you wait? Just ask" />
+      <AdvisorCard title="Questions while you wait?" detail={replyAnyTime(rep, "text")} />
 
       <div className="flex justify-center">
         <TextLink href="/">Back to {brand.shortName}</TextLink>

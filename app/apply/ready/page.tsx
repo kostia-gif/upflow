@@ -6,7 +6,7 @@ import { useCallback } from "react"
 import { CodeEntry } from "@/components/apply/code-entry"
 import { ModuleRow } from "@/components/apply/module-row"
 import { Eyebrow, Lede, PrimaryButton, TextLink, Title } from "@/components/apply/primitives"
-import { RepCard } from "@/components/apply/rep-card"
+import { AdvisorCard } from "@/components/apply/advisor-card"
 import { ProgressSegments, WhatsAppPopOut } from "@/components/apply/step-frame"
 import { useApplication } from "@/lib/application/context"
 import { isComplete } from "@/lib/application/reducer"
@@ -108,7 +108,7 @@ export default function ReadyHubPage() {
           </div>
         )}
 
-        <RepCard />
+        <AdvisorCard />
 
         <ul className="flex flex-col gap-2">
           {modules.map((m) => (

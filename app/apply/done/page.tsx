@@ -5,14 +5,15 @@ import { CalendarPlus, CheckCircle2, MapPin, Play, Shirt } from "lucide-react"
 import { useState } from "react"
 import { Eyebrow, Lede, PrimaryButton, TextLink, Title } from "@/components/apply/primitives"
 import { HandoffThread } from "@/components/apply/handoff-thread"
-import { RepCard } from "@/components/apply/rep-card"
+import { AdvisorCard } from "@/components/apply/advisor-card"
 import { StatusTracker } from "@/components/apply/status-tracker"
+import { replyAnyTime } from "@/lib/application/advisor"
 import { useApplication } from "@/lib/application/context"
 import { isComplete } from "@/lib/application/reducer"
 import { moduleMeta } from "@/lib/config/modules"
 
 export default function DonePage() {
-  const { app, brand, course, modules } = useApplication()
+  const { app, brand, course, rep, modules } = useApplication()
   const [playing, setPlaying] = useState(false)
   const campus = course.campuses.find((c) => c.id === app.campusId)
   const intake = course.intakes.find((i) => i.id === app.intakeId)
@@ -109,7 +110,7 @@ export default function DonePage() {
         ))}
       </ul>
 
-      <RepCard intro="Questions before you start? Just ask" />
+      <AdvisorCard title="Questions before you start?" detail={replyAnyTime(rep, "message")} />
 
       <PrimaryButton arrow={false} onClick={() => window.alert("Calendar file download is mocked in this prototype.")}>
         <CalendarPlus className="size-5" aria-hidden /> Add start date to calendar

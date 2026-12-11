@@ -8,7 +8,7 @@ import { Segmented } from "@/components/apply/segmented"
 import { TextField } from "@/components/apply/text-field"
 import { WhyWeAsk } from "@/components/apply/why-we-ask"
 import { useApplication } from "@/lib/application/context"
-import { advisorWording } from "@/lib/enrol/advisor"
+import { advisorWording } from "@/lib/application/advisor"
 import type { ModuleProps } from "./types"
 
 export const COUNTRIES = [

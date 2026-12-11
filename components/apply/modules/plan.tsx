@@ -3,7 +3,7 @@
 import { chosenTierPlan, PlanOptions } from "@/components/apply/plan-options"
 import { PrimaryButton } from "@/components/apply/primitives"
 import { useApplication } from "@/lib/application/context"
-import { advisorWording } from "@/lib/enrol/advisor"
+import { advisorWording } from "@/lib/application/advisor"
 import { orderLabel, tierFor } from "@/lib/enrol/pricing"
 import type { ModuleProps } from "./types"
 

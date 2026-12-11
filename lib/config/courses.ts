@@ -28,7 +28,7 @@ export const courses: CourseConfig[] = [
         passing: ["Bachelor degree", "Grad Cert or Diploma"],
         soft: ["Diploma or below"],
         softNote:
-          "You can still get in through the Graduate Diploma pathway. A course specialist will walk you through it after you apply.",
+          "You can still get in through the Graduate Diploma pathway. A course advisor will walk you through it after you apply.",
       },
       {
         id: "experience",
@@ -37,7 +37,7 @@ export const courses: CourseConfig[] = [
         passing: ["Yes"],
         soft: ["Not yet"],
         softNote:
-          "That's fine to start with. Your placement units are how you build it, and your specialist will talk you through the timeline.",
+          "That's fine to start with. Your placement units are how you build it, and a course advisor will talk you through the timeline.",
       },
     ],
     holdDays: 7,

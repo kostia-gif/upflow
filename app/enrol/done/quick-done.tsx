@@ -3,9 +3,9 @@
 import Link from "next/link"
 import { CreditCard, LogIn, PhoneCall, type LucideIcon } from "lucide-react"
 import { Eyebrow, Lede, TextLink, Title } from "@/components/apply/primitives"
-import { AdvisorCard } from "@/components/apply/rep-card"
+import { AdvisorCard } from "@/components/apply/advisor-card"
 import { useApplication } from "@/lib/application/context"
-import { advisorWording } from "@/lib/enrol/advisor"
+import { advisorWording, replyAnyTime } from "@/lib/application/advisor"
 import { PLAN_TITLES, planPriceLine } from "@/lib/enrol/pricing"
 import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 
@@ -104,7 +104,7 @@ export function QuickEnrolDone() {
         </div>
       )}
 
-      <AdvisorCard intro="Questions before your call? Just ask" />
+      <AdvisorCard title="Questions before your call?" detail={replyAnyTime(rep, "text")} />
 
       <div className="flex justify-center">
         <TextLink href="/">Back to {brand.shortName}</TextLink>

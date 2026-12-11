@@ -4,10 +4,10 @@ import { ArrowLeft, BellRing } from "lucide-react"
 import Link from "next/link"
 import { notFound, useParams, useRouter } from "next/navigation"
 import { useCallback, useState } from "react"
-import { CallMeInstead } from "@/components/apply/call-me-instead"
 import { moduleComponentFor } from "@/components/apply/modules"
 import { Lede, TextLink, Title } from "@/components/apply/primitives"
 import { ProgressSegments } from "@/components/apply/step-frame"
+import { advisorWording } from "@/lib/application/advisor"
 import { useApplication } from "@/lib/application/context"
 import { moduleMeta } from "@/lib/config/modules"
 import { moduleDescription, moduleTitle } from "@/lib/enrol/copy"
@@ -29,7 +29,7 @@ export default function EnrolModulePage() {
 
 function EnrolModule({ id }: { id: ModuleId }) {
   const router = useRouter()
-  const { app, brand, course, modules, applySteps, totalSteps, nextModule, dispatch } = useApplication()
+  const { app, brand, course, rep, modules, applySteps, totalSteps, nextModule, dispatch } = useApplication()
   const meta = moduleMeta[id]
   const Component = moduleComponentFor(course.flow, id)
   const index = modules.indexOf(id)
@@ -79,7 +79,17 @@ function EnrolModule({ id }: { id: ModuleId }) {
         </p>
       )}
       <Component onComplete={onComplete} />
-      {linear && <CallMeInstead />}
+      {linear && (
+        <div className="flex flex-col items-center gap-1 border-t border-border pt-5 text-center">
+          <TextLink className="gap-1.5" href="/enrol/finish-later">
+            <BellRing className="size-4" aria-hidden /> Finish this later
+          </TextLink>
+          <p className="text-xs text-muted-foreground">
+            Can&apos;t finish now? We&apos;ll text you a link to come back, and {advisorWording(rep).object} will
+            follow up with advice.
+          </p>
+        </div>
+      )}
       {!linear && !isLast && canSetAside(id) && (
         <div className="flex flex-col items-center gap-1 border-t border-border pt-5 text-center">
           <TextLink className="gap-1.5" href={`/enrol/finish-later?module=${id}`}>

@@ -18,7 +18,7 @@ import {
   PATHWAY_OPTIONS,
   type Pathway,
 } from "@/lib/enrol/masters"
-import { advisorWording } from "@/lib/enrol/advisor"
+import { advisorWording } from "@/lib/application/advisor"
 import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 
 export default function EnrolWayInPage() {

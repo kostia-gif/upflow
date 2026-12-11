@@ -8,7 +8,7 @@ import { useApplication } from "@/lib/application/context"
 import { MAX_NUMBERED_STEPS, progressStages } from "@/lib/application/progress"
 import { cn } from "@/lib/utils"
 import { Eyebrow, Lede, PrimaryButton, Title } from "./primitives"
-import { RepCard } from "./rep-card"
+import { AdvisorCard } from "./advisor-card"
 
 export function WhatsAppPopOut({ className }: { className?: string }) {
   return (
@@ -136,7 +136,7 @@ export function StepFrame({
             {lede && <Lede>{lede}</Lede>}
           </div>
         </div>
-        {showRep && <RepCard />}
+        {showRep && <AdvisorCard />}
         {children}
       </div>
       {(cta || secondary || footer) && (

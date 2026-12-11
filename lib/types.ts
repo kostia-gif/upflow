@@ -136,7 +136,8 @@ export type Application = {
   campusId?: string
   intakeId?: string
   rep?: string
-  repAssigned?: "spoken" | "assigned"
+  /** Set when the applicant already spoke to `rep` before applying; the only case an advisor is named. */
+  repAssigned?: "spoken"
   entryPath?: "A" | "B"
   firstName?: string
   lastName?: string

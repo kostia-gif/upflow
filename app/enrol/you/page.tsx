@@ -4,10 +4,11 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { Clock, MessageCircle, Save } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
-import { AdvisorCard } from "@/components/apply/rep-card"
+import { AdvisorCard } from "@/components/apply/advisor-card"
 import { StepFrame } from "@/components/apply/step-frame"
 import { TextField } from "@/components/apply/text-field"
 import { WhyWeAsk } from "@/components/apply/why-we-ask"
+import { advisorWording } from "@/lib/application/advisor"
 import { useApplication } from "@/lib/application/context"
 import { preStepsPath } from "@/lib/enrol/routes"
 import { isValidEmail, isValidMobile } from "@/lib/format"
@@ -35,10 +36,8 @@ export default function EnrolYouPage() {
     const helpers = [
       {
         icon: MessageCircle,
-        title: "Stuck on anything? Just ask",
-        body: rep
-          ? `Text or call ${rep.name} from any screen — a real person, not a bot. They usually reply in minutes.`
-          : "Text or call our course advisors from any screen. Real people, not a bot, and they usually reply in minutes.",
+        title: "Not sure about something? Keep going",
+        body: `Do as much as you can. ${advisorWording(rep).subject} will follow up with advice, and you can come back to finish.`,
       },
       {
         icon: Save,
@@ -67,16 +66,19 @@ export default function EnrolYouPage() {
         lede={
           rep
             ? `${rep.name} has kept everything from your chat, so you can carry on where you left off.`
-            : "Our course advisors are here whenever you need them. Here's how we make the rest easy."
+            : "Your application is yours now. Here's how we make the rest easy."
         }
         showRep={false}
         cta="Let's keep going"
         onCta={() => router.push(preStepsPath(course))}
       >
         <div className="flex flex-col gap-6">
-          <AdvisorCard
-            intro={rep ? `Welcome back, ${firstName} — I've kept your details, nothing to re-type.` : undefined}
-          />
+          {rep && (
+            <AdvisorCard
+              title={`Welcome back, ${firstName} — I've kept your details, nothing to re-type.`}
+              detail={rep.role}
+            />
+          )}
           <ul className="flex flex-col gap-4">
             {helpers.map(({ icon: Icon, title, body }) => (
               <li key={title} className="flex items-start gap-3">
