@@ -18,12 +18,13 @@ import {
   PATHWAY_OPTIONS,
   type Pathway,
 } from "@/lib/enrol/masters"
+import { advisorWording } from "@/lib/application/advisor"
 import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 
 export default function EnrolWayInPage() {
   const router = useRouter()
   const { app, rep, totalSteps, nextModule, dispatch } = useApplication()
-  const advisor = rep?.name ?? "Your advisor"
+  const advisor = advisorWording(rep)
   const english = app.eligibility[ENGLISH_FIRST_LANGUAGE]
   const international = app.citizenship === NOT_DOMESTIC
   const answered = !!app.pathway && !!app.citizenship && !!english
@@ -105,7 +106,7 @@ export default function EnrolWayInPage() {
               href="/"
               className="flex h-12 items-center justify-center rounded-xl bg-foreground text-sm font-semibold text-background"
             >
-              Talk to {rep?.name ?? "an advisor"} about options
+              Talk to {advisor.object} about options
             </Link>
           </div>
         )}
@@ -121,7 +122,7 @@ export default function EnrolWayInPage() {
                 </p>
                 {english === "No" && (
                   <p className="text-foreground/80">
-                    We&apos;ll also ask for proof of your English level. {advisor} will tell you exactly what counts.
+                    We&apos;ll also ask for proof of your English level. {advisor.subject} will tell you exactly what counts.
                   </p>
                 )}
               </div>

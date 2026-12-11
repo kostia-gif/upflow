@@ -265,7 +265,7 @@ export function PlacementCheckModule({ onComplete }: ModuleProps) {
       ))}
       {Object.values(a).includes("Not sure") && (
         <p className="rounded-2xl bg-muted p-3 text-sm leading-relaxed">
-          &ldquo;Not sure&rdquo; is fine. Your specialist will call to talk it through before placement is arranged.
+          &ldquo;Not sure&rdquo; is fine. A course advisor will talk it through with you before placement is arranged.
         </p>
       )}
       <PrimaryButton disabled={!done} onClick={() => onComplete("done", a)}>

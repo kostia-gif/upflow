@@ -6,6 +6,7 @@ import { PrimaryButton } from "@/components/apply/primitives"
 import { Segmented } from "@/components/apply/segmented"
 import { WhyWeAsk } from "@/components/apply/why-we-ask"
 import { useApplication } from "@/lib/application/context"
+import { advisorWording } from "@/lib/application/advisor"
 import { feeHelpOpen } from "@/lib/enrol/masters"
 import type { FundingId } from "@/lib/types"
 import type { ModuleProps } from "./types"
@@ -29,7 +30,7 @@ const appFunding: Record<FundingChoice, FundingId | undefined> = {
 
 export function MastersFundingModule({ onComplete }: ModuleProps) {
   const { app, rep, dispatch } = useApplication()
-  const advisor = rep?.name ?? "your advisor"
+  const advisor = advisorWording(rep).object
   const [choice, setChoice] = useState<FundingChoice>()
   const [tfn, setTfn] = useState<string>()
   const [inAustralia, setInAustralia] = useState<string>()

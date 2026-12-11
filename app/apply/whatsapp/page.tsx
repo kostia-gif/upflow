@@ -4,7 +4,9 @@ import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { Check, CheckCheck } from "lucide-react"
 import { useEffect, useState } from "react"
+import { toast } from "sonner"
 import { Eyebrow, Lede, PrimaryButton, TextLink, Title } from "@/components/apply/primitives"
+import { advisorWording } from "@/lib/application/advisor"
 import { useApplication } from "@/lib/application/context"
 import { moduleMeta } from "@/lib/config/modules"
 import { cn } from "@/lib/utils"
@@ -41,7 +43,7 @@ export default function WhatsAppPage() {
           <Eyebrow>Switched to WhatsApp</Eyebrow>
           <Title>Same application, different window.</Title>
           <Lede>
-            Everything you&apos;ve done comes with you. {rep?.name ?? "Your advisor"} can see the same steps and will
+            Everything you&apos;ve done comes with you. {advisorWording(rep).subject} can see the same steps and will
             tick them off as you send things.
           </Lede>
         </div>
@@ -86,7 +88,14 @@ export default function WhatsAppPage() {
       </div>
 
       <div className="sticky bottom-0 flex flex-col gap-2 border-t border-border bg-background/95 px-5 pb-safe pt-4 backdrop-blur sm:rounded-b-3xl">
-        <PrimaryButton arrow={false} onClick={() => rep && window.open(rep.whatsapp, "_blank", "noopener")}>
+        <PrimaryButton
+          arrow={false}
+          onClick={() =>
+            rep
+              ? window.open(rep.whatsapp, "_blank", "noopener")
+              : toast("This would open WhatsApp. It's mocked in this prototype.")
+          }
+        >
           Open WhatsApp
         </PrimaryButton>
         <div className="flex justify-center">

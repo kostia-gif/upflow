@@ -4,17 +4,18 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { Clock, MessageCircle, Save } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
-import { RepCard } from "@/components/apply/rep-card"
+import { AdvisorCard } from "@/components/apply/advisor-card"
 import { StepFrame } from "@/components/apply/step-frame"
 import { TextField } from "@/components/apply/text-field"
 import { WhyWeAsk } from "@/components/apply/why-we-ask"
+import { advisorWording } from "@/lib/application/advisor"
 import { useApplication } from "@/lib/application/context"
 import { isValidEmail, isValidMobile } from "@/lib/format"
 
 export default function YouPage() {
   const router = useRouter()
   const { app, brand, rep, totalSteps, dispatch } = useApplication()
-  const spoken = app.repAssigned === "spoken" && !!rep
+  const advisor = advisorWording(rep)
   const returning = app.entryPath === "A"
   const [stage, setStage] = useState<"details" | "welcome">("details")
 
@@ -26,7 +27,6 @@ export default function YouPage() {
 
   function proceed() {
     if (!complete) return
-    dispatch({ type: "ASSIGN_ADVISOR" })
     setStage("welcome")
   }
 
@@ -35,10 +35,8 @@ export default function YouPage() {
     const helpers = [
       {
         icon: MessageCircle,
-        title: "Stuck on anything? Just ask",
-        body: rep
-          ? `Message or call ${rep.name} from any screen — a real person, not a bot. They usually reply in minutes.`
-          : "Message or call us from any screen — a real person, not a bot.",
+        title: "Not sure about something? Keep going",
+        body: `Do as much as you can. ${advisor.subject} will follow up with advice, and you can come back to finish.`,
       },
       {
         icon: Save,
@@ -57,14 +55,10 @@ export default function YouPage() {
         totalSteps={totalSteps}
         back={false}
         eyebrow="Your place is saved"
-        title={returning ? `Welcome back, ${firstName}.` : `Nice to meet you, ${firstName}.`}
+        title={returning || rep ? `Welcome back, ${firstName}.` : `Nice to meet you, ${firstName}.`}
         lede={
           rep
-            ? spoken
-              ? `${rep.name} has been looking after you since your chat, and stays with you right through to your first day.`
-              : returning
-                ? `Good to hear from you again. ${rep.name}, who you spoke to when you enquired, is your ${rep.role.toLowerCase()} from here on — one person, right through to your first day.`
-                : `${rep.name} is your ${rep.role.toLowerCase()} from here on — one person, right through to your first day.`
+            ? `${rep.name} has kept everything from your chat, so you can carry on where you left off.`
             : "Your application is yours now. Here's how we make the rest easy."
         }
         showRep={false}
@@ -72,15 +66,12 @@ export default function YouPage() {
         onCta={() => router.push("/apply/am-i-in")}
       >
         <div className="flex flex-col gap-6">
-          <RepCard
-            intro={
-              rep
-                ? spoken
-                  ? `Welcome back, ${firstName} — I've kept your details, nothing to re-type.`
-                  : `Hi ${firstName}! Great to see you taking the next step. Ask me anything, any time.`
-                : undefined
-            }
-          />
+          {rep && (
+            <AdvisorCard
+              title={`Welcome back, ${firstName} — I've kept your details, nothing to re-type.`}
+              detail={rep.role}
+            />
+          )}
           <ul className="flex flex-col gap-4">
             {helpers.map(({ icon: Icon, title, body }) => (
               <li key={title} className="flex items-start gap-3">
@@ -107,7 +98,7 @@ export default function YouPage() {
       title={returning && app.firstName ? `Just checking these are right, ${app.firstName}.` : "First, who are you?"}
       lede={
         returning
-          ? spoken
+          ? rep
             ? `${rep.name} kept everything you told them, so there's nothing to re-type.`
             : "We've kept everything you told us, so there's nothing to re-type."
           : "Just enough to save your place."
@@ -171,7 +162,7 @@ export default function YouPage() {
           validate={(v) => (isValidMobile(v) ? null : "That doesn't look like a mobile number")}
           why={
             <WhyWeAsk>
-              So your advisor can reach you, and so you can pick up on your phone if you stop halfway.
+              So our course advisors can reach you, and so you can pick up on your phone if you stop halfway.
             </WhyWeAsk>
           }
         />

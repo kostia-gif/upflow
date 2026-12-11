@@ -7,6 +7,7 @@ import { PrimaryButton } from "@/components/apply/primitives"
 import { Segmented } from "@/components/apply/segmented"
 import { TextField } from "@/components/apply/text-field"
 import { WhyWeAsk } from "@/components/apply/why-we-ask"
+import { advisorWording } from "@/lib/application/advisor"
 import { useApplication } from "@/lib/application/context"
 import { isValidMobile } from "@/lib/format"
 import type { FundingId, MoneyHelp } from "@/lib/types"
@@ -16,6 +17,7 @@ const fundingFor: Record<MoneyHelp, FundingId | undefined> = { help: "loan", sor
 
 export function MoneyModule({ onComplete }: ModuleProps) {
   const { app, brand, course, rep, dispatch } = useApplication()
+  const advisor = advisorWording(rep)
   const au = brand.country === "AU"
   const scheme = au ? "FEE-HELP" : "Fees Free or StudyLink"
   const funding = app.funding
@@ -51,7 +53,7 @@ export function MoneyModule({ onComplete }: ModuleProps) {
             {
               id: "unsure",
               title: "Not sure yet",
-              description: `No problem. ${rep ? rep.name : "Your advisor"} can talk it through with you.`,
+              description: `No problem. ${advisor.subject} can talk it through with you.`,
               icon: CircleHelp,
             },
           ]}
@@ -102,7 +104,7 @@ export function MoneyModule({ onComplete }: ModuleProps) {
       <div className="flex flex-col gap-6">
         <p className="text-sm leading-relaxed text-muted-foreground">
           Not sure is totally fine. Pick the closest fit so we can show you the one thing that matters — or skip this
-          and {rep ? rep.name : "your advisor"} will talk it through with you.
+          and {advisor.object} will talk it through with you.
         </p>
         <OptionCards
           label="How will you pay"
@@ -116,7 +118,7 @@ export function MoneyModule({ onComplete }: ModuleProps) {
           }))}
         />
         <PrimaryButton onClick={() => onComplete("later", { funding: "unsure" })}>
-          Skip — talk it through with {rep ? rep.name : "my advisor"}
+          Skip — talk it through with {advisor.object}
         </PrimaryButton>
       </div>
     )

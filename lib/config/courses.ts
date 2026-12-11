@@ -28,7 +28,7 @@ export const courses: CourseConfig[] = [
         passing: ["Bachelor degree", "Grad Cert or Diploma"],
         soft: ["Diploma or below"],
         softNote:
-          "You can still get in through the Graduate Diploma pathway. A course specialist will walk you through it after you apply.",
+          "You can still get in through the Graduate Diploma pathway. A course advisor will walk you through it after you apply.",
       },
       {
         id: "experience",
@@ -37,7 +37,7 @@ export const courses: CourseConfig[] = [
         passing: ["Yes"],
         soft: ["Not yet"],
         softNote:
-          "That's fine to start with. Your placement units are how you build it, and your specialist will talk you through the timeline.",
+          "That's fine to start with. Your placement units are how you build it, and a course advisor will talk you through the timeline.",
       },
     ],
     holdDays: 7,
@@ -105,6 +105,20 @@ export const courses: CourseConfig[] = [
       { majorsPaid: 5, upfront: 8965, fortnightly: 242.5, fortnights: 48, monthly: 485, months: 24 },
     ],
     practical: { sessions: 10, each: 195 },
+    entry: {
+      schoolLevel: "Year 12",
+      qualifications: [
+        "Bachelor or higher",
+        "Advanced Diploma or Associate Degree",
+        "Diploma",
+        "Certificate IV",
+        "Certificate III",
+      ],
+      minWorkYears: 3,
+      minAge: 21,
+    },
+    // The Student Agreement's full-refund window is 21 days; the two need to match before launch.
+    guaranteeDays: 30,
   },
   {
     id: "monarch-diploma-ai",

@@ -3,6 +3,7 @@
 import Image from "next/image"
 import { Check } from "lucide-react"
 import { useEffect, useState } from "react"
+import { advisorWording } from "@/lib/application/advisor"
 import { useApplication } from "@/lib/application/context"
 import { cn } from "@/lib/utils"
 
@@ -12,7 +13,7 @@ const REPLY_DELAY_MS = 1400
 export function HandoffThread({ via }: { via: "whatsapp" | "sms" }) {
   const { brand, rep } = useApplication()
   const [arrived, setArrived] = useState(false)
-  const advisor = rep?.name ?? "Someone"
+  const advisor = advisorWording(rep).subject
   const isWhatsApp = via === "whatsapp"
 
   useEffect(() => {
