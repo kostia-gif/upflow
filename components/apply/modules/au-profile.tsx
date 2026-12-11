@@ -61,11 +61,7 @@ export function educationData(v: EducationAnswers): Record<string, string> {
   return { schoolLevel: v.schoolLevel, qualifications: v.qualifications.join(", ") }
 }
 
-export function EducationFields({
-  value,
-  onChange,
-  afterSchoolLevel,
-}: FieldsProps<EducationAnswers> & { afterSchoolLevel?: ReactNode }) {
+export function EducationFields({ value, onChange }: FieldsProps<EducationAnswers>) {
   function toggleQualification(q: string) {
     const current = value.qualifications
     const rest = current.filter((x) => x !== NO_QUALIFICATION)
@@ -89,7 +85,6 @@ export function EducationFields({
         onChange={(schoolLevel) => onChange({ ...value, schoolLevel })}
         options={SCHOOL_LEVELS}
       />
-      {afterSchoolLevel}
       <fieldset className="flex flex-col gap-2">
         <legend className="text-sm font-medium">Qualifications you&apos;ve already finished</legend>
         <p className="text-sm text-muted-foreground">Pick all that apply.</p>
@@ -124,8 +119,10 @@ export function EducationModule({ onComplete }: ModuleProps) {
   const [answers, setAnswers] = useState(emptyEducation)
   const [experience, setExperience] = useState(emptyExperience)
   const rule = course.entry
-  const askExperience = !!rule && needsExperienceCheck(rule, answers.schoolLevel)
-  const outcome = rule ? entryOutcome(rule, answers.schoolLevel, experience) : undefined
+  const askExperience = !!rule && needsExperienceCheck(rule, answers.schoolLevel, answers.qualifications)
+  const outcome = rule
+    ? entryOutcome(rule, answers.schoolLevel, answers.qualifications, experience)
+    : undefined
   const ready = educationComplete(answers) && (!rule || !!outcome)
   const advisor = advisorWording(rep).object
 
@@ -156,6 +153,11 @@ export function EducationModule({ onComplete }: ModuleProps) {
           Looks good. {rule.schoolLevel} meets the entry requirement for the {course.shortTitle}.
         </OutcomeNote>
       )}
+      {outcome === "met-qualification" && (
+        <OutcomeNote tone="good">
+          Looks good. The qualification you&apos;ve finished meets the entry requirement for the {course.shortTitle}.
+        </OutcomeNote>
+      )}
       {outcome === "met-experience" && (
         <OutcomeNote tone="good">
           Looks good. Your work history meets the entry requirement for the {course.shortTitle}.
@@ -171,7 +173,8 @@ export function EducationModule({ onComplete }: ModuleProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <EducationFields value={answers} onChange={setAnswers} afterSchoolLevel={entryCheck} />
+      <EducationFields value={answers} onChange={setAnswers} />
+      {entryCheck}
       <WhyWeAsk>
         {
           "It tells us where you're starting from and whether earlier study could count as credit. It's also part of what we report to the government."

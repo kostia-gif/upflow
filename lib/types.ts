@@ -73,6 +73,8 @@ export type PricingTier = {
 /** Entry is met by the school level, or by work history at or above a minimum age. */
 export type EntryRule = {
   schoolLevel: string
+  /** Finished qualifications that meet entry on their own, whatever the school level. */
+  qualifications: string[]
   minWorkYears: number
   minAge: number
 }
