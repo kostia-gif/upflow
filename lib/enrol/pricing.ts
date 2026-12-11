@@ -29,6 +29,11 @@ export function orderLabel(majorCount: number) {
   return `Diploma + ${majorCount} major${majorCount === 1 ? "" : "s"}`
 }
 
+export function majorsLabel(majorCount: number) {
+  if (majorCount === 0) return "No majors added"
+  return `With ${majorCount} Advanced Study Major${majorCount === 1 ? "" : "s"}`
+}
+
 export type PlanQuote = {
   today: number
   total: number

@@ -1,10 +1,10 @@
 "use client"
 
 import Link from "next/link"
-import { Loader2 } from "lucide-react"
+import { ChevronDown, Loader2, Lock } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { AgreementChecks, allAgreed, type Agreement } from "@/components/apply/agreement-checks"
-import { CheckoutAssurances, MoneyBackGuarantee } from "@/components/apply/money-back-guarantee"
+import { MoneyBackGuarantee } from "@/components/apply/money-back-guarantee"
 import {
   cardIsDeclined,
   DECLINED_CARD_ENDING,
@@ -97,6 +97,13 @@ export function PayModule({ onComplete }: ModuleProps) {
   const practical = practicalLine(course)
   const today = formatMoney(quote.today)
   const remaining = remainingLine(quote)
+  const enrolmentLine = [
+    PLAN_TITLES[plan],
+    majors.length > 0 ? `${majors.length} major${majors.length === 1 ? "" : "s"}` : undefined,
+    app.offerCode ? `code ${app.offerCode}` : undefined,
+  ]
+    .filter(Boolean)
+    .join(" · ")
 
   const authority = byInvoice ? undefined : paymentAuthority(payment)
   const agreements: Agreement[] = authority ? [authority] : []
@@ -128,93 +135,82 @@ export function PayModule({ onComplete }: ModuleProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <section aria-labelledby="first-payment" className="flex flex-col gap-2 rounded-3xl bg-brand-soft p-5">
-        <h2 id="first-payment" className="text-sm font-semibold text-brand">
-          {byInvoice ? "Today" : quote.instalments ? "Your first payment" : "One payment and you're in"}
-        </h2>
-        {byInvoice ? (
-          <>
-            <p className="font-heading text-3xl font-semibold leading-tight">Nothing to pay today</p>
-            <p className="text-pretty text-sm leading-relaxed text-foreground/80">
-              {advisor.subject} will be in touch about payment, or to arrange an invoice if your employer is paying.
-              Nothing is charged until that&apos;s agreed.
-            </p>
-          </>
-        ) : (
-          <>
-            <p className="flex flex-wrap items-baseline gap-x-2">
-              <span className="font-heading text-5xl font-semibold leading-none tracking-tight">{today}</span>
-              <span className="text-base font-medium text-foreground/80">{firstPaymentPeriod(quote)}</span>
-            </p>
-            <p className="text-pretty text-sm leading-relaxed text-foreground/80">
-              {remaining ?? `Paid in full. You save ${formatMoney(quote.saving)} by paying upfront.`}
-            </p>
-          </>
-        )}
-        <p className="text-sm text-foreground/80">
-          {PLAN_TITLES[plan]}.{" "}
-          <Link href={PLAN_STEP_PATH} className={linkClass}>
-            Change plan
-          </Link>
-        </p>
-      </section>
-
-      <section aria-labelledby="order-summary" className="flex flex-col gap-3 rounded-2xl border border-border p-4">
-        <div className="flex items-center justify-between gap-3">
-          <h2 id="order-summary" className="text-sm font-semibold">
-            Your enrolment
+      <section aria-labelledby="first-payment" className="overflow-hidden rounded-3xl border border-border">
+        <div className="flex flex-col gap-1.5 bg-brand-soft p-5">
+          <h2 id="first-payment" className="text-sm font-semibold text-brand">
+            {byInvoice ? "Today" : quote.instalments ? "Your first payment" : "One payment and you're in"}
           </h2>
-          {(course.majors?.length ?? 0) > 0 && (
-            <Link href="/enrol/build" className={`text-sm ${linkClass}`} aria-label="Change your enrolment">
-              Change
-            </Link>
+          {byInvoice ? (
+            <>
+              <p className="font-heading text-3xl font-semibold leading-tight">Nothing to pay today</p>
+              <p className="text-pretty text-sm leading-relaxed text-foreground/80">
+                {advisor.subject} will be in touch about payment, or to arrange an invoice if your employer is paying.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="flex flex-wrap items-baseline gap-x-2">
+                <span className="font-heading text-5xl font-semibold leading-none tracking-tight">{today}</span>
+                <span className="text-base font-medium text-foreground/80">{firstPaymentPeriod(quote)}</span>
+              </p>
+              <p className="text-pretty text-sm leading-relaxed text-foreground/80">
+                {remaining ?? `Paid in full. You save ${formatMoney(quote.saving)} by paying upfront.`}
+              </p>
+            </>
           )}
         </div>
-        <ul className="flex flex-col gap-2 text-sm">
-          <li className="font-semibold">{course.title}</li>
-          {majors.map((m) => (
-            <li key={m.id} className="flex items-start justify-between gap-3">
-              <span className="text-pretty">{m.title}</span>
-              {m.free && (
-                <span className="shrink-0 rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success">
-                  Free
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-        {app.offerCode && <p className="text-sm">Offer code {app.offerCode}, applied at checkout.</p>}
-        {practical && (
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            {practical} On campus, by video call, or by sending a recording.
-          </p>
-        )}
+        <div className="flex flex-col gap-3 p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <span className="text-sm font-semibold">{course.title}</span>
+              <span className="text-pretty text-sm text-muted-foreground">{enrolmentLine}</span>
+            </div>
+            <Link href={PLAN_STEP_PATH} className={`shrink-0 text-sm ${linkClass}`}>
+              Change plan
+            </Link>
+          </div>
+          {majors.length > 0 && (
+            <details className="group">
+              <summary className="flex w-fit cursor-pointer list-none items-center gap-1 text-sm font-medium text-brand [&::-webkit-details-marker]:hidden">
+                Your majors
+                <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
+              </summary>
+              <ul className="flex flex-col gap-2 pt-3 text-sm">
+                {majors.map((m) => (
+                  <li key={m.id} className="flex items-start justify-between gap-3">
+                    <span className="text-pretty">{m.title}</span>
+                    {m.free && (
+                      <span className="shrink-0 rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success">
+                        Free
+                      </span>
+                    )}
+                  </li>
+                ))}
+                <li>
+                  <Link href="/enrol/build" className={linkClass}>
+                    Change majors
+                  </Link>
+                </li>
+              </ul>
+            </details>
+          )}
+          {practical && <p className="text-pretty text-xs leading-relaxed text-muted-foreground">{practical}</p>}
+        </div>
       </section>
 
-      {course.guaranteeDays && <MoneyBackGuarantee days={course.guaranteeDays} />}
-
       {!byInvoice && (
-        <section aria-labelledby="payment-method" className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="payment-method" className="text-sm font-semibold">
-              How would you like to pay?
-            </h2>
-            <span className="rounded-full bg-warning-soft px-2.5 py-1 text-xs font-medium text-warning">
-              Test mode, no payment is taken
-            </span>
-          </div>
+        <section aria-labelledby="payment-method" className="flex flex-col gap-3">
+          <h2 id="payment-method" className="text-base font-semibold">
+            How would you like to pay?
+          </h2>
           <PaymentMethodPicker value={payment} onChange={setPayment} />
-          {payment.method === "card" && (
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Prototype: a card number ending {DECLINED_CARD_ENDING} is declined, to show what happens next.
-            </p>
-          )}
         </section>
       )}
 
       {agreements.length > 0 && <AgreementChecks items={agreements} checked={agreed} onChange={setAgreed} />}
 
       <div className="flex flex-col gap-3">
+        {course.guaranteeDays && <MoneyBackGuarantee days={course.guaranteeDays} />}
         {byInvoice ? (
           <PrimaryButton disabled={!ready} onClick={() => onComplete("sent", { plan, issue: "" })}>
             Finalise my enrolment
@@ -228,11 +224,19 @@ export function PayModule({ onComplete }: ModuleProps) {
             ) : payment.method ? (
               startLabel
             ) : (
-              "Choose a card or wallet"
+              "Choose how to pay"
             )}
           </PrimaryButton>
         )}
-        {!byInvoice && <CheckoutAssurances guaranteeDays={course.guaranteeDays} />}
+        {!byInvoice && (
+          <p className="flex items-start justify-center gap-1.5 text-center text-xs leading-relaxed text-muted-foreground">
+            <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+            <span>
+              Secure checkout. Test mode, no payment is taken.
+              {payment.method === "card" && ` A card ending ${DECLINED_CARD_ENDING} is declined.`}
+            </span>
+          </p>
+        )}
       </div>
       <p role="status" className="sr-only">
         {processing ? "Getting you started" : ""}

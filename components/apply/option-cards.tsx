@@ -4,15 +4,7 @@ import { Check } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-export type OptionCard = {
-  id: string
-  title: string
-  description?: string
-  /** Secondary detail under the description; the description then reads as the headline. */
-  footnote?: string
-  icon?: LucideIcon
-  tag?: string
-}
+export type OptionCard = { id: string; title: string; description?: string; icon?: LucideIcon; tag?: string }
 
 export function OptionCards({
   options,
@@ -61,14 +53,7 @@ export function OptionCards({
                   </span>
                 )}
               </span>
-              {o.description && (
-                <span
-                  className={cn("text-sm leading-snug", o.footnote ? "font-medium text-foreground" : "text-muted-foreground")}
-                >
-                  {o.description}
-                </span>
-              )}
-              {o.footnote && <span className="text-sm leading-snug text-muted-foreground">{o.footnote}</span>}
+              {o.description && <span className="text-sm leading-snug text-muted-foreground">{o.description}</span>}
             </span>
             <span
               className={cn(
