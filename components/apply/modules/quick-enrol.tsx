@@ -97,7 +97,6 @@ export function DetailsModule({ onComplete }: ModuleProps) {
       type: "SET_FIELDS",
       fields: { firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim(), mobile: mobile.trim() },
     })
-    dispatch({ type: "ASSIGN_ADVISOR" })
     onComplete("done", rest)
   }
 

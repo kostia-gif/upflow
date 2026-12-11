@@ -8,6 +8,7 @@ import { Segmented } from "@/components/apply/segmented"
 import { TextField } from "@/components/apply/text-field"
 import { WhyWeAsk } from "@/components/apply/why-we-ask"
 import { useApplication } from "@/lib/application/context"
+import { advisorWording } from "@/lib/enrol/advisor"
 import type { ModuleProps } from "./types"
 
 export const COUNTRIES = [
@@ -184,7 +185,7 @@ export function SupportNeedsModule({ onComplete }: ModuleProps) {
       <Segmented label="Would you like a learning support plan?" options={YES_NO} value={plan} onChange={setPlan} />
       {anyYes && (
         <p role="status" className="rounded-2xl bg-brand-soft p-3 text-sm leading-relaxed">
-          {rep ? rep.name : "Your advisor"} will be in touch before you start to set this up.
+          {advisorWording(rep).subject} will be in touch before you start to set this up.
         </p>
       )}
       <PrimaryButton

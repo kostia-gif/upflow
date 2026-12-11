@@ -3,8 +3,9 @@
 import Link from "next/link"
 import { CreditCard, LogIn, PhoneCall, type LucideIcon } from "lucide-react"
 import { Eyebrow, Lede, TextLink, Title } from "@/components/apply/primitives"
-import { RepCard } from "@/components/apply/rep-card"
+import { AdvisorCard } from "@/components/apply/rep-card"
 import { useApplication } from "@/lib/application/context"
+import { advisorWording } from "@/lib/enrol/advisor"
 import { PLAN_TITLES, planPriceLine } from "@/lib/enrol/pricing"
 import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 
@@ -12,7 +13,7 @@ import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 export function QuickEnrolDone() {
   const { app, brand, course, rep } = useApplication()
   const firstName = app.firstName?.trim()
-  const advisor = rep?.name ?? "A course consultant"
+  const advisor = advisorWording(rep).subject
   const plan = app.paymentPlan
   const price = plan ? planPriceLine(course, plan) : undefined
   const method = app.moduleData.pay?.methodLabel
@@ -103,7 +104,7 @@ export function QuickEnrolDone() {
         </div>
       )}
 
-      <RepCard channel="text" intro="Questions before your call? Just ask" />
+      <AdvisorCard intro="Questions before your call? Just ask" />
 
       <div className="flex justify-center">
         <TextLink href="/">Back to {brand.shortName}</TextLink>

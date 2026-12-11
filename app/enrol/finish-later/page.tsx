@@ -6,6 +6,7 @@ import { Suspense, useState } from "react"
 import { OptionCards } from "@/components/apply/option-cards"
 import { StepFrame } from "@/components/apply/step-frame"
 import { useApplication } from "@/lib/application/context"
+import { advisorWording } from "@/lib/enrol/advisor"
 import { moduleMeta } from "@/lib/config/modules"
 import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 import { canSetAside, stepAfter } from "@/lib/enrol/steps"
@@ -113,7 +114,7 @@ function RemindMe() {
             <li className="flex items-start gap-3">
               <BellRing className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
               One reminder by text. If you miss it, we try once more, then{" "}
-              {rep ? `${rep.name} gives you a call` : "your course advisor calls"}.
+              {advisorWording(rep).object} gives you a call.
             </li>
             <li className="flex items-start gap-3">
               <Link2 className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />

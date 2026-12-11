@@ -7,6 +7,7 @@ import { Segmented } from "@/components/apply/segmented"
 import { TextField } from "@/components/apply/text-field"
 import { WhyWeAsk } from "@/components/apply/why-we-ask"
 import { useApplication } from "@/lib/application/context"
+import { advisorWording } from "@/lib/enrol/advisor"
 import { emptyExperience, entryOutcome, needsExperienceCheck } from "@/lib/enrol/entry"
 import type { Application } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -126,7 +127,7 @@ export function EducationModule({ onComplete }: ModuleProps) {
   const askExperience = !!rule && needsExperienceCheck(rule, answers.schoolLevel)
   const outcome = rule ? entryOutcome(rule, answers.schoolLevel, experience) : undefined
   const ready = educationComplete(answers) && (!rule || !!outcome)
-  const advisor = rep?.name ?? "your advisor"
+  const advisor = advisorWording(rep).object
 
   const entryCheck = rule && (
     <>
@@ -283,7 +284,7 @@ export function WorkGoalsModule({ onComplete }: ModuleProps) {
       <WorkFields value={answers} onChange={setAnswers} />
       <WhyWeAsk>
         {
-          "So your advisor knows what you're working towards. Your written answer also helps us check the course suits your reading and writing. Some of this is reported to the government."
+          "So our course advisors know what you're working towards. Your written answer also helps us check the course suits your reading and writing. Some of this is reported to the government."
         }
       </WhyWeAsk>
       <PrimaryButton disabled={!workComplete(answers)} onClick={() => onComplete("done", workData(answers))}>
@@ -399,7 +400,7 @@ export function AboutYouFields({ value, onChange }: FieldsProps<AboutYouAnswers>
       />
       {englishNeedsFollowUp(value) && (
         <OutcomeNote tone="review">
-          Thanks for telling us. The course is taught and assessed in English, so {rep?.name ?? "your advisor"} will
+          Thanks for telling us. The course is taught and assessed in English, so {advisorWording(rep).object} will
           be in touch to talk through the support available. You can keep going in the meantime.
         </OutcomeNote>
       )}

@@ -18,6 +18,7 @@ import {
 import { chosenTierPlan } from "@/components/apply/plan-options"
 import { PrimaryButton } from "@/components/apply/primitives"
 import { useApplication } from "@/lib/application/context"
+import { advisorWording } from "@/lib/enrol/advisor"
 import { moduleMeta } from "@/lib/config/modules"
 import {
   formatMoney,
@@ -91,7 +92,7 @@ export function PayModule({ onComplete }: ModuleProps) {
   const quote = quoteFor(tier, plan)
   const majors = selectedMajors(course, app)
   const byCall = plan === "contact"
-  const advisor = rep?.name ?? "Your advisor"
+  const advisor = advisorWording(rep)
   const practical = practicalLine(course)
   const kind: PaymentKind = plan === "upfront" ? "one-off" : "instalments"
   const byTransfer = !byCall && isBankTransfer(payment, kind)
@@ -200,7 +201,7 @@ export function PayModule({ onComplete }: ModuleProps) {
         </dl>
         {byCall && (
           <p className="text-sm leading-relaxed">
-            {advisor} will call you about payment. Nothing is charged until you agree a plan.
+            {advisor.subject} will call you about payment. Nothing is charged until you agree a plan.
           </p>
         )}
       </section>
@@ -228,7 +229,7 @@ export function PayModule({ onComplete }: ModuleProps) {
 
       {byCall ? (
         <PrimaryButton disabled={!ready} onClick={() => onComplete("sent", { plan })}>
-          Enrol, {rep?.name ?? "my advisor"} will call me about payment
+          Enrol, {advisor.object} will call me about payment
         </PrimaryButton>
       ) : byTransfer ? (
         <PrimaryButton

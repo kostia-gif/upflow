@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { Clock, MessageCircle, Save } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
-import { RepCard } from "@/components/apply/rep-card"
+import { AdvisorCard } from "@/components/apply/rep-card"
 import { StepFrame } from "@/components/apply/step-frame"
 import { TextField } from "@/components/apply/text-field"
 import { WhyWeAsk } from "@/components/apply/why-we-ask"
@@ -15,7 +15,6 @@ import { isValidEmail, isValidMobile } from "@/lib/format"
 export default function EnrolYouPage() {
   const router = useRouter()
   const { app, brand, course, rep, totalSteps, dispatch } = useApplication()
-  const spoken = app.repAssigned === "spoken" && !!rep
   const returning = app.entryPath === "A"
   const [stage, setStage] = useState<"details" | "welcome">("details")
 
@@ -25,9 +24,9 @@ export default function EnrolYouPage() {
   const complete =
     !!app.firstName?.trim() && !!app.lastName?.trim() && isValidMobile(app.mobile ?? "") && isValidEmail(app.email ?? "")
 
+  // No advisor is assigned here: `rep` is only set when the applicant already spoke to one before applying.
   function proceed() {
     if (!complete) return
-    dispatch({ type: "ASSIGN_ADVISOR" })
     setStage("welcome")
   }
 
@@ -39,7 +38,7 @@ export default function EnrolYouPage() {
         title: "Stuck on anything? Just ask",
         body: rep
           ? `Text or call ${rep.name} from any screen — a real person, not a bot. They usually reply in minutes.`
-          : "Text or call us from any screen — a real person, not a bot.",
+          : "Text or call our course advisors from any screen. Real people, not a bot, and they usually reply in minutes.",
       },
       {
         icon: Save,
@@ -64,30 +63,19 @@ export default function EnrolYouPage() {
         back={false}
         showWhatsApp={false}
         eyebrow="Your progress is saved"
-        title={returning ? `Welcome back, ${firstName}.` : `Nice to meet you, ${firstName}.`}
+        title={returning || rep ? `Welcome back, ${firstName}.` : `Nice to meet you, ${firstName}.`}
         lede={
           rep
-            ? spoken
-              ? `${rep.name} has been looking after you since your chat, and stays with you right through to your first day.`
-              : returning
-                ? `Good to hear from you again. ${rep.name}, who you spoke to when you enquired, is your ${rep.role.toLowerCase()} from here on — one person, right through to your first day.`
-                : `${rep.name} is your ${rep.role.toLowerCase()} from here on — one person, right through to your first day.`
-            : "Your application is yours now. Here's how we make the rest easy."
+            ? `${rep.name} has kept everything from your chat, so you can carry on where you left off.`
+            : "Our course advisors are here whenever you need them. Here's how we make the rest easy."
         }
         showRep={false}
         cta="Let's keep going"
         onCta={() => router.push(preStepsPath(course))}
       >
         <div className="flex flex-col gap-6">
-          <RepCard
-            channel="text"
-            intro={
-              rep
-                ? spoken
-                  ? `Welcome back, ${firstName} — I've kept your details, nothing to re-type.`
-                  : `Hi ${firstName}! Great to see you taking the next step. Ask me anything, any time.`
-                : undefined
-            }
+          <AdvisorCard
+            intro={rep ? `Welcome back, ${firstName} — I've kept your details, nothing to re-type.` : undefined}
           />
           <ul className="flex flex-col gap-4">
             {helpers.map(({ icon: Icon, title, body }) => (
@@ -116,7 +104,7 @@ export default function EnrolYouPage() {
       title={returning && app.firstName ? `Just checking these are right, ${app.firstName}.` : "First, who are you?"}
       lede={
         returning
-          ? spoken
+          ? rep
             ? `${rep.name} kept everything you told them, so there's nothing to re-type.`
             : "We've kept everything you told us, so there's nothing to re-type."
           : "Just enough to save your progress."
@@ -170,8 +158,8 @@ export default function EnrolYouPage() {
           helper="This is how we stay in touch: we text you here."
           why={
             <WhyWeAsk>
-              We text you a link to pick up where you left off, and anything we still need. Your advisor uses it
-              to reach you too.
+              We text you a link to pick up where you left off, and anything we still need. Our course advisors
+              use it to reach you too.
             </WhyWeAsk>
           }
         />

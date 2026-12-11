@@ -4,11 +4,12 @@ import { BookOpen, LogIn, PhoneCall, type LucideIcon } from "lucide-react"
 import { toast } from "sonner"
 import { BANK_TRANSFER_METHOD } from "@/components/apply/modules/pay"
 import { Eyebrow, Lede, PrimaryButton, TextLink, Title } from "@/components/apply/primitives"
-import { RepCard } from "@/components/apply/rep-card"
+import { AdvisorCard } from "@/components/apply/rep-card"
 import { StatusTracker } from "@/components/apply/status-tracker"
 import { StepFrame } from "@/components/apply/step-frame"
 import { useApplication } from "@/lib/application/context"
 import { isComplete } from "@/lib/application/reducer"
+import { advisorWording } from "@/lib/enrol/advisor"
 import { formatMoney, nextPaymentDate, PLAN_TITLES, quoteFor, tierFor, transferDetailsFor } from "@/lib/enrol/pricing"
 import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 import { formatDayMonth } from "@/lib/format"
@@ -23,7 +24,7 @@ function EnrolledDone() {
   const firstName = app.firstName?.trim()
   const name = firstName ? `, ${firstName}` : ""
   const email = app.email || "your email"
-  const advisor = rep?.name ?? "Your advisor"
+  const advisor = advisorWording(rep).subject
   const tier = tierFor(course, app)
   const plan = app.paymentPlan
   const quote = tier && plan ? quoteFor(tier, plan) : undefined
@@ -138,7 +139,7 @@ function EnrolledDone() {
           : "Nothing for you to do right now. We'll text you if we need anything."}
       </StillWithUs>
 
-      <RepCard channel="text" intro="Questions before you start? Just ask" />
+      <AdvisorCard intro="Questions before you start? Just ask" />
 
       <div className="flex justify-center">
         <TextLink href="/">Back to {brand.shortName}</TextLink>
@@ -159,7 +160,7 @@ function ApplicationInDone() {
       <div className="flex flex-col gap-3">
         <Eyebrow>Application in</Eyebrow>
         <Title>Thanks{firstName ? `, ${firstName}` : ""}. It&apos;s with admissions now.</Title>
-        <Lede>You&apos;ll hear from {rep?.name ?? "your advisor"} within two working days.</Lede>
+        <Lede>You&apos;ll hear from {advisorWording(rep).object} within two working days.</Lede>
       </div>
 
       <StatusTracker current="Being assessed" steps={ASSESSMENT_STEPS} />
@@ -168,7 +169,7 @@ function ApplicationInDone() {
         Admissions can start without these. We&apos;ll text you about anything still to send.
       </StillWithUs>
 
-      <RepCard channel="text" intro="Questions while you wait? Just ask" />
+      <AdvisorCard intro="Questions while you wait? Just ask" />
 
       <div className="flex justify-center">
         <TextLink href="/">Back to {brand.shortName}</TextLink>

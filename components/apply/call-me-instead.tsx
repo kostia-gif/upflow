@@ -4,13 +4,13 @@ import { PhoneCall } from "lucide-react"
 import { useState } from "react"
 import { TextLink } from "@/components/apply/primitives"
 import { useApplication } from "@/lib/application/context"
-import { getRep } from "@/lib/config/reps"
+import { advisorWording } from "@/lib/enrol/advisor"
 
 /** A way out of the form on every step: ask for a call and finish it with a person instead. */
 export function CallMeInstead() {
-  const { app, brand, rep } = useApplication()
+  const { app, rep } = useApplication()
   const [requested, setRequested] = useState(false)
-  const advisor = (rep ?? getRep(brand.defaultAdvisor))?.name ?? "A course consultant"
+  const advisor = advisorWording(rep).subject
 
   return (
     <div className="flex flex-col items-center gap-1 border-t border-border pt-5 text-center">
