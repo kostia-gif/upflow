@@ -61,7 +61,7 @@ export default function EnrolStepsHubPage() {
   const allDone = othersDone && isComplete(app, last)
   const upNext = nextModule(state.lastModule)
   const next = upNext === last && !othersDone ? blockers[0] : upNext
-  const finalLabel = enrolAndPay ? "Review and pay" : "Review and submit"
+  const finalLabel = enrolAndPay ? "Secure my place" : "Review and submit"
 
   return (
     <div className="flex flex-col">
@@ -80,7 +80,7 @@ export default function EnrolStepsHubPage() {
               ? `All done${name}.`
               : progress.done === 0
                 ? enrolAndPay
-                  ? "A few quick things, then pay and enrol."
+                  ? "A few quick things, then your place is secured."
                   : `Your steps${name}.`
                 : `Nice one${name}. ${progress.total - progress.done} to go.`}
           </Title>

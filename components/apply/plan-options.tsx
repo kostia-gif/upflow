@@ -2,11 +2,18 @@
 
 import { Check } from "lucide-react"
 import { useState } from "react"
-import { OptionCards } from "@/components/apply/option-cards"
+import { OptionCards, type OptionCard } from "@/components/apply/option-cards"
 import { TextLink } from "@/components/apply/primitives"
 import { TextField } from "@/components/apply/text-field"
 import { useApplication } from "@/lib/application/context"
-import { formatMoney, PLAN_TITLES, quoteFor, type PaymentPlan } from "@/lib/enrol/pricing"
+import {
+  firstPaymentPeriod,
+  formatMoney,
+  PLAN_TITLES,
+  quoteFor,
+  remainingLine,
+  type PaymentPlan,
+} from "@/lib/enrol/pricing"
 import type { PricingTier } from "@/lib/types"
 
 /** The ways to pay for a course priced in tiers. */
@@ -21,34 +28,41 @@ export function PlanOptions({ tier, advisor }: { tier: PricingTier; advisor: str
   const [codeOpened, setCodeOpened] = useState(false)
   const codeOpen = codeOpened || !!app.offerCode
 
-  const options = [
+  const monthly = quoteFor(tier, "monthly")
+  const fortnightly = quoteFor(tier, "fortnightly")
+  const upfront = quoteFor(tier, "upfront")
+
+  const options: OptionCard[] = [
     {
       id: "monthly",
       title: PLAN_TITLES.monthly,
       tag: "Most popular",
-      description: `${formatMoney(tier.monthly)} a month for ${tier.months} months. ${formatMoney(quoteFor(tier, "monthly").total)} in total.`,
+      description: `Your first payment of ${formatMoney(monthly.today)} ${firstPaymentPeriod(monthly)}.`,
+      footnote: remainingLine(monthly),
     },
     {
       id: "fortnightly",
       title: PLAN_TITLES.fortnightly,
-      description: `${formatMoney(tier.fortnightly)} a fortnight for ${tier.fortnights} fortnights. ${formatMoney(quoteFor(tier, "fortnightly").total)} in total.`,
+      description: `Your first payment of ${formatMoney(fortnightly.today)} ${firstPaymentPeriod(fortnightly)}.`,
+      footnote: remainingLine(fortnightly),
     },
     {
       id: "upfront",
       title: PLAN_TITLES.upfront,
-      description: `${formatMoney(tier.upfront)} once. Saves ${formatMoney(quoteFor(tier, "upfront").saving)}.`,
+      description: `One payment of ${formatMoney(upfront.today)}.`,
+      footnote: `Paid in full. You save ${formatMoney(upfront.saving)}.`,
     },
     {
       id: "contact",
       title: PLAN_TITLES.contact,
-      description: `${advisor} will call you about other options. Nothing to pay today.`,
+      description: `${advisor} will be in touch about other options, or to arrange an invoice if your employer is paying. Nothing to pay today, and you still finish your enrolment here.`,
     },
   ]
 
   return (
     <div className="flex flex-col gap-4">
       <OptionCards
-        label="How would you like to pay?"
+        label="Which plan suits you?"
         value={chosenTierPlan(app.paymentPlan)}
         onChange={(id) => dispatch({ type: "SET_FIELDS", fields: { paymentPlan: id as PaymentPlan } })}
         options={options}

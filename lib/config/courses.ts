@@ -106,6 +106,8 @@ export const courses: CourseConfig[] = [
     ],
     practical: { sessions: 10, each: 195 },
     entry: { schoolLevel: "Year 12", minWorkYears: 3, minAge: 21 },
+    // The Student Agreement's full-refund window is 21 days; the two need to match before launch.
+    guaranteeDays: 30,
   },
   {
     id: "monarch-diploma-ai",

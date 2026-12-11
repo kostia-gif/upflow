@@ -12,7 +12,6 @@ import {
   paymentMethodLabel,
   PaymentMethodPicker,
   paymentMethodReady,
-  type PaymentKind,
 } from "@/components/apply/payment-method"
 import { PrimaryButton, TextLink } from "@/components/apply/primitives"
 import { Segmented } from "@/components/apply/segmented"
@@ -368,8 +367,7 @@ export function QuickPayModule({ onComplete }: ModuleProps) {
     return <p className="rounded-2xl bg-muted p-4 text-sm">This course doesn&apos;t have payment options set up.</p>
   }
 
-  const kind: PaymentKind = plan === "upfront" ? "one-off" : "instalments"
-  const authority = plan ? paymentAuthority(payment, kind, brand.shortName) : undefined
+  const authority = plan ? paymentAuthority(payment) : undefined
   const agreements: Agreement[] = [
     {
       id: "truth",
@@ -377,7 +375,7 @@ export function QuickPayModule({ onComplete }: ModuleProps) {
     },
     ...(authority ? [authority] : []),
   ]
-  const ready = !!plan && paymentMethodReady(payment, kind) && allAgreed(agreements, agreed)
+  const ready = !!plan && paymentMethodReady(payment) && allAgreed(agreements, agreed)
 
   return (
     <div className="flex flex-col gap-6">
@@ -407,7 +405,7 @@ export function QuickPayModule({ onComplete }: ModuleProps) {
               Test mode, no payment is taken
             </span>
           </div>
-          <PaymentMethodPicker kind={kind} value={payment} onChange={setPayment} />
+          <PaymentMethodPicker value={payment} onChange={setPayment} />
         </section>
       )}
 
@@ -419,7 +417,7 @@ export function QuickPayModule({ onComplete }: ModuleProps) {
           onComplete("sent", {
             plan: plan ?? "",
             method: payment.method ?? "",
-            methodLabel: paymentMethodLabel(payment, kind),
+            methodLabel: paymentMethodLabel(payment),
           })
         }
       >

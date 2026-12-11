@@ -3,7 +3,7 @@ import type { Application, CourseConfig, FlowId, ModuleId } from "@/lib/types"
 
 /** Steps that must be fully done, not skipped, before the final step opens. */
 const MUST_BE_DONE: Partial<Record<FlowId, ModuleId[]>> = {
-  "online-enrol-pay": ["address", "support-needs", "plan"],
+  "online-enrol-pay": ["address", "support-needs", "plan", "declarations"],
   "online-apply-assess": ["support-needs"],
 }
 
@@ -13,8 +13,9 @@ const MUST_BE_DONE: Partial<Record<FlowId, ModuleId[]>> = {
  * - USI already has its own "I don't have one" answer
  * - support needs must be asked of everyone (they can answer no)
  * - payment can't proceed without a plan
+ * - nobody enrols, card or invoice, without accepting the agreement and privacy notice
  */
-const CANNOT_SET_ASIDE: ModuleId[] = ["education", "usi", "support-needs", "plan"]
+const CANNOT_SET_ASIDE: ModuleId[] = ["education", "usi", "support-needs", "plan", "declarations"]
 
 export function canSetAside(id: ModuleId) {
   return !CANNOT_SET_ASIDE.includes(id)

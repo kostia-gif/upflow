@@ -229,20 +229,30 @@ export const moduleMeta: Record<ModuleId, ModuleMeta> = {
   },
   plan: {
     id: "plan",
-    title: "Choose how to pay",
+    title: "Choose your plan",
     description: {
-      NZ: "Pick the plan that suits you. You pay on the next step.",
-      AU: "Pick the plan that suits you. You pay on the next step.",
+      NZ: "Pick the plan that suits you. Nothing is charged on this step.",
+      AU: "Pick the plan that suits you. Nothing is charged on this step.",
     },
     minutes: 0.5,
     timeLabel: "30 sec",
   },
+  declarations: {
+    id: "declarations",
+    title: "Your agreement",
+    description: {
+      NZ: "Two things to read and accept, and one quick question.",
+      AU: "Two things to read and accept, and one quick question.",
+    },
+    minutes: 1,
+    timeLabel: "1 min",
+  },
   pay: {
     id: "pay",
-    title: "Pay and enrol",
+    title: "Secure your place",
     description: {
-      NZ: "Check your order and pay. Last step.",
-      AU: "Check your order and pay. Last step.",
+      NZ: "Lock in your enrolment and you can start today. Last step.",
+      AU: "Lock in your enrolment and you can start today. Last step.",
     },
     minutes: 1,
     timeLabel: "1 min",
@@ -293,7 +303,17 @@ export function modulesFor(course: CourseConfig, country: Country): ModuleId[] {
 }
 
 const flowModules: Record<Exclude<FlowId, "nz-baseline">, ModuleId[]> = {
-  "online-enrol-pay": ["address", "education", "work-goals", "usi", "support-needs", "about-you", "plan", "pay"],
+  "online-enrol-pay": [
+    "address",
+    "education",
+    "work-goals",
+    "usi",
+    "support-needs",
+    "about-you",
+    "plan",
+    "declarations",
+    "pay",
+  ],
   "online-apply-assess": [
     "address",
     "degree",

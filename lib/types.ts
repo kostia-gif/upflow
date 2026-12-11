@@ -45,6 +45,7 @@ export type ModuleId =
   | "work-history"
   | "entry-statement"
   | "plan"
+  | "declarations"
   | "pay"
   | "details"
   | "further-info"
@@ -111,6 +112,8 @@ export type CourseConfig = {
   planPricing?: PlanPricing
   practical?: { sessions: number; each: number }
   entry?: EntryRule
+  /** Days the money-back guarantee runs from enrolment, as advertised at checkout. */
+  guaranteeDays?: number
 }
 
 export type FundingId = "loan" | "self" | "other"

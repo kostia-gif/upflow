@@ -54,6 +54,7 @@ export const moduleIcons: Record<ModuleId, LucideIcon> = {
   "work-history": Briefcase,
   "entry-statement": MessageSquareText,
   plan: CalendarClock,
+  declarations: FileText,
   pay: CreditCard,
   details: Contact,
   "further-info": ListChecks,
