@@ -68,8 +68,8 @@ export function firstPaymentPeriod(quote: PlanQuote) {
 /** What follows the first payment, with the total. Shown wherever an instalment amount leads. */
 export function remainingLine(quote: PlanQuote) {
   if (!quote.instalments) return undefined
-  const { count, each, adjective } = quote.instalments
-  return `Then ${count - 1} more ${adjective} payments of ${formatMoney(each)}. ${formatMoney(quote.total)} in total.`
+  const { count, adjective } = quote.instalments
+  return `Then ${count - 1} ${adjective} payments, ${formatMoney(quote.total)} in total.`
 }
 
 export const PLAN_TITLES: Record<PaymentPlan, string> = {

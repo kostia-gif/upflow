@@ -66,7 +66,7 @@ export default function EnrolYouPage() {
         lede={
           rep
             ? `${rep.name} has kept everything from your chat, so you can carry on where you left off.`
-            : "Your application is yours now. Here's how we make the rest easy."
+            : "Thanks, let's get you started. We've made this application as smooth as possible, and we can follow up at any time."
         }
         showRep={false}
         cta="Let's keep going"

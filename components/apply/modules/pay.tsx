@@ -65,7 +65,7 @@ export function PayModule({ onComplete }: ModuleProps) {
     return (
       <div className="flex flex-col gap-3 rounded-2xl bg-muted p-4 text-sm leading-relaxed">
         <p className="font-semibold">A couple of things first</p>
-        <p>We need these before you can secure your place:</p>
+        <p>We need these before you can start:</p>
         <ul className="flex flex-col gap-1">
           {blockers.map((m) => (
             <li key={m}>
@@ -117,14 +117,14 @@ export function PayModule({ onComplete }: ModuleProps) {
     onComplete("done", { ...attempt, issue: "" })
   }
 
-  function secure() {
+  function start() {
     setProcessing(true)
     timer.current = setTimeout(settle, PROCESSING_MS)
   }
 
-  const secureLabel = isWallet(payment.method)
-    ? `Secure my place with ${paymentMethodLabel(payment)}`
-    : `Secure my place · ${today}${quote.instalments ? " today" : ""}`
+  const startLabel = isWallet(payment.method)
+    ? `Start my course with ${paymentMethodLabel(payment)}`
+    : `Start my course · ${today}${quote.instalments ? " today" : ""}`
 
   return (
     <div className="flex flex-col gap-6">
@@ -197,7 +197,7 @@ export function PayModule({ onComplete }: ModuleProps) {
         <section aria-labelledby="payment-method" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="payment-method" className="text-sm font-semibold">
-              Card or wallet
+              How would you like to pay?
             </h2>
             <span className="rounded-full bg-warning-soft px-2.5 py-1 text-xs font-medium text-warning">
               Test mode, no payment is taken
@@ -220,13 +220,13 @@ export function PayModule({ onComplete }: ModuleProps) {
             Finalise my enrolment
           </PrimaryButton>
         ) : (
-          <PrimaryButton arrow={false} disabled={!ready || processing} onClick={secure}>
+          <PrimaryButton arrow={false} disabled={!ready || processing} onClick={start}>
             {processing ? (
               <>
-                <Loader2 className="size-5 animate-spin" aria-hidden /> Securing your place
+                <Loader2 className="size-5 animate-spin" aria-hidden /> Getting you started
               </>
             ) : payment.method ? (
-              secureLabel
+              startLabel
             ) : (
               "Choose a card or wallet"
             )}
@@ -235,7 +235,7 @@ export function PayModule({ onComplete }: ModuleProps) {
         {!byInvoice && <CheckoutAssurances guaranteeDays={course.guaranteeDays} />}
       </div>
       <p role="status" className="sr-only">
-        {processing ? "Securing your place" : ""}
+        {processing ? "Getting you started" : ""}
       </p>
     </div>
   )

@@ -249,10 +249,10 @@ export const moduleMeta: Record<ModuleId, ModuleMeta> = {
   },
   pay: {
     id: "pay",
-    title: "Secure your place",
+    title: "Lock it in and get started",
     description: {
-      NZ: "Lock in your enrolment and you can start today. Last step.",
-      AU: "Lock in your enrolment and you can start today. Last step.",
+      NZ: "One last step, then you're ready to start your course.",
+      AU: "One last step, then you're ready to start your course.",
     },
     minutes: 1,
     timeLabel: "1 min",

@@ -6,7 +6,7 @@ export const MAX_NUMBERED_STEPS = 5
 /** The steps that close out each flow, shown as its last stage. */
 const CLOSING_STAGE: Record<FlowId, { label: string; modules: ModuleId[] }> = {
   "nz-baseline": { label: "Review and sign", modules: ["sign"] },
-  "online-enrol-pay": { label: "Secure your place", modules: ["plan", "declarations", "pay"] },
+  "online-enrol-pay": { label: "Lock it in", modules: ["plan", "declarations", "pay"] },
   "online-apply-assess": { label: "Funding and submit", modules: ["money", "sign"] },
   "online-three-step": { label: "Payment", modules: ["pay"] },
 }

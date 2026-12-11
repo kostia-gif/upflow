@@ -72,9 +72,7 @@ function EnrolledDone() {
         <Title>
           {paid
             ? `Welcome to ${brand.shortName}${name}. You can start today.`
-            : declined
-              ? `Thanks${name}. Your enrolment is saved.`
-              : `Thanks${name}. Your place is saved.`}
+            : `Thanks${name}. Your enrolment is saved.`}
         </Title>
       </div>
 
@@ -206,7 +204,7 @@ export default function EnrolDonePage() {
   if (!hydrated) return null
   if (course.flow === "online-enrol-pay") {
     if (!isComplete(app, "pay")) {
-      return <NotFinishedYet lede="Finish your steps and secure your place, and you can start straight away." />
+      return <NotFinishedYet lede="Finish your steps and lock it in, and you can start straight away." />
     }
     return <EnrolledDone />
   }
