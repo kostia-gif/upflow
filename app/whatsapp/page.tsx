@@ -53,7 +53,8 @@ function Journey() {
   const [beat, setBeat] = useState(0)
   const [channel, setChannel] = useState<Channel>(params.get("channel") === "sms" ? "sms" : "whatsapp")
   const [seeded, setSeeded] = useState(false)
-  const brand = isBrandId(params.get("brand")) ? (params.get("brand") as BrandId) : state.dev.brand
+  const requested = params.get("brand")
+  const brand = isBrandId(requested) ? requested : isBrandId(state.dev.brand) ? state.dev.brand : whatsappBrands[0]
 
   useEffect(() => {
     dispatch({ type: "SET_DEV", dev: { brand, returning: true, returningVerified: true } })

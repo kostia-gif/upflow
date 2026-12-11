@@ -145,8 +145,8 @@ export const moduleMeta: Record<ModuleId, ModuleMeta> = {
     minutes: 1,
     timeLabel: "1 min",
     needs: {
-      NZ: "Your USI if you have it, or one form of ID so we can set one up",
-      AU: "Your USI if you have it, or one form of ID so we can set one up",
+      NZ: "Your USI, if you have one",
+      AU: "Your USI, if you have one",
     },
   },
   "support-needs": {

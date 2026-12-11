@@ -105,6 +105,7 @@ export const courses: CourseConfig[] = [
       { majorsPaid: 5, upfront: 8965, fortnightly: 242.5, fortnights: 48, monthly: 485, months: 24 },
     ],
     practical: { sessions: 10, each: 195 },
+    entry: { schoolLevel: "Year 12", minWorkYears: 3, minAge: 21 },
   },
   {
     id: "monarch-diploma-ai",

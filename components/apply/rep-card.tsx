@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { MessageCircle, Phone } from "lucide-react"
+import { MessageCircle, MessageSquareText, Phone } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { useApplication } from "@/lib/application/context"
 import { cn } from "@/lib/utils"
@@ -29,6 +29,7 @@ export function RepCard({
 
   if (!rep) return null
   const viaText = channel === "text"
+  const MessageIcon = viaText ? MessageSquareText : MessageCircle
   const messageHref = viaText
     ? rep.phone.startsWith("tel:")
       ? `sms:${rep.phone.slice(4)}`
@@ -63,7 +64,7 @@ export function RepCard({
             aria-label={viaText ? `Text ${rep.name}` : `WhatsApp ${rep.name}`}
             className="flex size-10 items-center justify-center rounded-full bg-background text-brand shadow-sm hover:bg-brand hover:text-brand-foreground"
           >
-            <MessageCircle className="size-5" aria-hidden />
+            <MessageIcon className="size-5" aria-hidden />
           </a>
           <a
             href={rep.phone}
@@ -82,7 +83,7 @@ export function RepCard({
         >
           <Image src={rep.photo} alt="" width={36} height={36} className="size-9 rounded-full object-cover" />
           <span className="text-sm font-medium">{rep.name}</span>
-          <MessageCircle className="size-4 text-brand" aria-hidden />
+          <MessageIcon className="size-4 text-brand" aria-hidden />
         </a>
       )}
     </>

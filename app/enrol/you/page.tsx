@@ -38,19 +38,24 @@ export default function EnrolYouPage() {
         icon: MessageCircle,
         title: "Stuck on anything? Just ask",
         body: rep
-          ? `Message or call ${rep.name} from any screen — a real person, not a bot. They usually reply in minutes.`
-          : "Message or call us from any screen — a real person, not a bot.",
+          ? `Text or call ${rep.name} from any screen — a real person, not a bot. They usually reply in minutes.`
+          : "Text or call us from any screen — a real person, not a bot.",
       },
       {
         icon: Save,
         title: "Nothing is lost",
-        body: "Every answer saves the moment you give it. Close the tab, switch phones, come back next week — it's all here.",
+        body: "Every answer saves the moment you give it. Stop whenever you need to and we'll text you a link that opens right where you left off.",
       },
-      {
-        icon: Clock,
-        title: "Skip what you don't have on you",
-        body: "Missing a document? Skip that step and add it later — nothing holds up the rest.",
-      },
+      // The enrol-and-pay track has no documents to upload, so there's nothing to skip.
+      ...(course.flow === "online-enrol-pay"
+        ? []
+        : [
+            {
+              icon: Clock,
+              title: "Skip what you don't have on you",
+              body: "Missing a document? Skip that step and add it later — nothing holds up the rest.",
+            },
+          ]),
     ]
     return (
       <StepFrame
@@ -154,17 +159,6 @@ export default function EnrolYouPage() {
           />
         </div>
         <TextField
-          label="Email"
-          value={app.email ?? ""}
-          onChange={set("email")}
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          placeholder="you@example.com"
-          validate={(v) => (isValidEmail(v) ? null : "Check the email address")}
-          why={<WhyWeAsk>Your offer letter and anything you need to keep go here.</WhyWeAsk>}
-        />
-        <TextField
           label="Mobile"
           value={app.mobile ?? ""}
           onChange={set("mobile")}
@@ -173,9 +167,28 @@ export default function EnrolYouPage() {
           autoComplete="tel"
           placeholder={brand.country === "AU" ? "04xx xxx xxx" : "02x xxx xxxx"}
           validate={(v) => (isValidMobile(v) ? null : "That doesn't look like a mobile number")}
+          helper="This is how we stay in touch: we text you here."
           why={
             <WhyWeAsk>
-              So your advisor can reach you, and so you can pick up on your phone if you stop halfway.
+              We text you a link to pick up where you left off, and anything we still need. Your advisor uses it
+              to reach you too.
+            </WhyWeAsk>
+          }
+        />
+        <TextField
+          label="Email"
+          value={app.email ?? ""}
+          onChange={set("email")}
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          validate={(v) => (isValidEmail(v) ? null : "Check the email address")}
+          why={
+            <WhyWeAsk>
+              {course.flow === "online-enrol-pay"
+                ? "Your receipt, login and anything else you need to keep go here."
+                : "Your offer letter and anything else you need to keep go here."}
             </WhyWeAsk>
           }
         />
@@ -183,8 +196,7 @@ export default function EnrolYouPage() {
         <div className="flex items-start gap-3 rounded-2xl bg-muted p-4 text-sm leading-relaxed">
           <Save className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
           <p>
-            Stop any time — we save as you go. If something&apos;s missing, we follow up when you&apos;re ready to
-            add it, not before.
+            Stop any time — we save as you go, and text you a link that opens right where you left off.
           </p>
         </div>
 
@@ -195,10 +207,10 @@ export default function EnrolYouPage() {
             className="mt-0.5"
           />
           <span>
-            Let {brand.shortName} keep track of my application and reach out by text or email if anything&apos;s
-            needed to finish it.
+            Let {brand.shortName} keep track of my application and text me if anything&apos;s needed to finish it.
             <span className="mt-0.5 block text-xs text-muted-foreground">
-              This is about finishing your application, not marketing. Reply STOP any time.
+              We only email if a text doesn&apos;t reach you. This is about finishing your application, not
+              marketing. Reply STOP any time.
             </span>
           </span>
         </label>

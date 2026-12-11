@@ -303,8 +303,8 @@ export function EntryStatementModule({ onComplete }: ModuleProps) {
         >
           Answer now
         </PrimaryButton>
-        <SecondaryButton onClick={() => onComplete("later", { method: "email" })}>
-          Send them later by email
+        <SecondaryButton onClick={() => onComplete("later", { method: "later" })}>
+          Answer later, text me a link
         </SecondaryButton>
       </div>
     )

@@ -69,6 +69,13 @@ export type PricingTier = {
   months: number
 }
 
+/** Entry is met by the school level, or by work history at or above a minimum age. */
+export type EntryRule = {
+  schoolLevel: string
+  minWorkYears: number
+  minAge: number
+}
+
 export type EligibilityQuestion = {
   id: string
   label: string
@@ -103,6 +110,7 @@ export type CourseConfig = {
   pricing?: PricingTier[]
   planPricing?: PlanPricing
   practical?: { sessions: number; each: number }
+  entry?: EntryRule
 }
 
 export type FundingId = "loan" | "self" | "other"

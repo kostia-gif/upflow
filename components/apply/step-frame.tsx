@@ -4,6 +4,8 @@ import { ArrowLeft, MessageCircle } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import type { ReactNode } from "react"
+import { useApplication } from "@/lib/application/context"
+import { MAX_NUMBERED_STEPS, progressStages } from "@/lib/application/progress"
 import { cn } from "@/lib/utils"
 import { Eyebrow, Lede, PrimaryButton, Title } from "./primitives"
 import { RepCard } from "./rep-card"
@@ -25,6 +27,36 @@ export function WhatsAppPopOut({ className }: { className?: string }) {
 }
 
 export function ProgressSegments({ step, total }: { step: number; total: number }) {
+  const { course, modules, applySteps } = useApplication()
+
+  if (total > MAX_NUMBERED_STEPS) {
+    const { stages, currentIndex, percent } = progressStages(course.flow, applySteps, modules, step)
+    const current = stages[currentIndex]
+    return (
+      <div
+        className="flex flex-col gap-2"
+        role="progressbar"
+        aria-label="Progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        aria-valuetext={`${current.label}, part ${currentIndex + 1} of ${stages.length}`}
+      >
+        <div className="flex gap-1.5" aria-hidden>
+          {stages.map((s) => (
+            <span key={s.label} className="h-1 flex-1 overflow-hidden rounded-full bg-brand/15">
+              <span
+                className="block h-full rounded-full bg-brand transition-[width] duration-300"
+                style={{ width: `${s.filled * 100}%` }}
+              />
+            </span>
+          ))}
+        </div>
+        <p className="text-xs font-medium text-muted-foreground">{current.label}</p>
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-col gap-2">
       <div className="flex gap-1.5" aria-hidden>

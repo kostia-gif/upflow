@@ -86,7 +86,7 @@ export default function EnrolStepsHubPage() {
           </Title>
           <Lede>
             {allDone
-              ? `We're checking the last bits. ${brand.shortName} will confirm by text or email.`
+              ? `We're checking the last bits. ${brand.shortName} will confirm by text.`
               : `${progress.done} of ${progress.total} done. Stop whenever — we save as you go.`}
           </Lede>
         </div>
@@ -95,7 +95,7 @@ export default function EnrolStepsHubPage() {
           <div className="flex items-start gap-3 rounded-2xl bg-muted p-3 text-sm leading-relaxed">
             <BellRing className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
             <p>
-              Reminder set for <strong>{app.remindLabel}</strong> by text or email.
+              We&apos;ll text you a reminder <strong>{app.remindLabel}</strong>.
             </p>
           </div>
         )}

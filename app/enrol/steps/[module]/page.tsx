@@ -86,8 +86,7 @@ function EnrolModule({ id }: { id: ModuleId }) {
             <BellRing className="size-4" aria-hidden /> Skip this step — remind me later
           </TextLink>
           <p className="text-xs text-muted-foreground">
-            Don&apos;t have this handy? We&apos;ll send you a link by text or email and you carry on with the next
-            one.
+            Don&apos;t have this handy? We&apos;ll text you a link and you carry on with the next one.
           </p>
         </div>
       )}

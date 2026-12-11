@@ -5,7 +5,7 @@ import { buildTranscript } from "@/lib/whatsapp/transcript"
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
   const brandParam = searchParams.get("brand")
-  const brand: BrandId = brandParam && (whatsappBrands as string[]).includes(brandParam) ? (brandParam as BrandId) : "aipc"
+  const brand: BrandId = brandParam && (whatsappBrands as string[]).includes(brandParam) ? (brandParam as BrandId) : whatsappBrands[0]
   const channelParam = searchParams.get("channel")
   const channels = channelParam === "sms" ? (["sms"] as const) : channelParam === "whatsapp" ? (["whatsapp"] as const) : (["whatsapp", "sms"] as const)
 

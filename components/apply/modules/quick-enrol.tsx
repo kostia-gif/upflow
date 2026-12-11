@@ -21,7 +21,7 @@ import { useApplication } from "@/lib/application/context"
 import { formatMoney, type PaymentPlan } from "@/lib/enrol/pricing"
 import { isValidEmail, isValidMobile } from "@/lib/format"
 import { cn } from "@/lib/utils"
-import { DISABILITY_TYPES, isUsi, SelectField, UsiField, YES_NO } from "./au"
+import { DISABILITY_TYPES, isUsi, SelectField, USI_FOLLOW_UP_NOTE, UsiField, YES_NO } from "./au"
 import {
   aboutYouComplete,
   aboutYouData,
@@ -200,8 +200,10 @@ export function DetailsModule({ onComplete }: ModuleProps) {
           className="mt-0.5"
         />
         <span>
-          Let {brand.shortName} reach out by text or email if anything&apos;s needed to finish my application.
-          <span className="mt-0.5 block text-xs text-muted-foreground">Not marketing. Reply STOP any time.</span>
+          Let {brand.shortName} text me if anything&apos;s needed to finish my application.
+          <span className="mt-0.5 block text-xs text-muted-foreground">
+            We only email if a text doesn&apos;t reach you. Not marketing. Reply STOP any time.
+          </span>
         </span>
       </label>
 
@@ -214,19 +216,12 @@ export function DetailsModule({ onComplete }: ModuleProps) {
 
 const CREDIT_OPTIONS = ["Recognition of prior learning", "Credit transfer from another course"]
 
-const USI_HELP = [
-  { value: "create", label: "Create or find one for me" },
-  { value: "self", label: "I'll create one myself" },
-]
-
 export function FurtherInfoModule({ onComplete }: ModuleProps) {
-  const { app, brand, dispatch } = useApplication()
+  const { app, dispatch } = useApplication()
   const [credit, setCredit] = useState<string[]>([])
   const [education, setEducation] = useState(emptyEducation)
   const [hasUsi, setHasUsi] = useState<string>()
   const [usi, setUsi] = useState("")
-  const [usiHelp, setUsiHelp] = useState<string>()
-  const [townOfBirth, setTownOfBirth] = useState("")
   const [work, setWork] = useState(emptyWork)
   const [about, setAbout] = useState(() => initialAboutYou(app))
   const [disability, setDisability] = useState<string>()
@@ -234,9 +229,7 @@ export function FurtherInfoModule({ onComplete }: ModuleProps) {
   const [idPhoto, setIdPhoto] = useState<"added" | "later">()
   const onPhoto = useCallback(() => setIdPhoto("added"), [])
 
-  const wantsUsiCreated = hasUsi === "No" && usiHelp === "create"
-  const usiReady =
-    hasUsi === "Yes" ? isUsi(usi) : hasUsi === "No" && (usiHelp === "self" || (wantsUsiCreated && !!townOfBirth.trim()))
+  const usiReady = hasUsi === "No" || (hasUsi === "Yes" && isUsi(usi))
 
   const ready =
     educationComplete(education) && usiReady && workComplete(work) && aboutYouComplete(about) && !!disability && !!idPhoto
@@ -253,8 +246,7 @@ export function FurtherInfoModule({ onComplete }: ModuleProps) {
       ...aboutYouData(about),
       credit: credit.join(", "),
       usi: hasUsi === "Yes" ? usi : "",
-      usiHelp: hasUsi === "No" ? (usiHelp ?? "") : "",
-      townOfBirth: wantsUsiCreated ? townOfBirth.trim() : "",
+      usiFollowUp: hasUsi === "No" ? "yes" : "",
       disability: disability ?? "",
       disabilityType: disability === "Yes" ? disabilityType : "",
       idPhoto: idPhoto ?? "",
@@ -295,22 +287,9 @@ export function FurtherInfoModule({ onComplete }: ModuleProps) {
         <Segmented label="Do you have a USI?" options={YES_NO} value={hasUsi} onChange={setHasUsi} />
         {hasUsi === "Yes" && <UsiField value={usi} onChange={setUsi} />}
         {hasUsi === "No" && (
-          <Segmented
-            label="How should we sort it?"
-            options={USI_HELP}
-            value={usiHelp}
-            onChange={setUsiHelp}
-            helper={`Choosing the first gives ${brand.shortName} permission to create or look up your USI for you.`}
-          />
-        )}
-        {wantsUsiCreated && (
-          <TextField
-            label="Town or city of birth"
-            value={townOfBirth}
-            onChange={setTownOfBirth}
-            autoComplete="off"
-            helper="The USI registry asks for this."
-          />
+          <p role="status" className="rounded-2xl bg-muted p-4 text-sm leading-relaxed">
+            No problem. {USI_FOLLOW_UP_NOTE}
+          </p>
         )}
       </Section>
 

@@ -8,7 +8,7 @@ import { StepFrame } from "@/components/apply/step-frame"
 import { useApplication } from "@/lib/application/context"
 import { moduleMeta } from "@/lib/config/modules"
 import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
-import { stepAfter } from "@/lib/enrol/steps"
+import { canSetAside, stepAfter } from "@/lib/enrol/steps"
 import { addDays, formatDayMonth } from "@/lib/format"
 import type { ModuleId } from "@/lib/types"
 
@@ -35,7 +35,8 @@ function RemindMe() {
   const search = useSearchParams()
   const moduleParam = search.get("module") as ModuleId | null
   const { app, modules, progress, rep, nextModule, dispatch } = useApplication()
-  const skipping = moduleParam && modules.includes(moduleParam) ? moduleParam : undefined
+  const skipping =
+    moduleParam && modules.includes(moduleParam) && canSetAside(moduleParam) ? moduleParam : undefined
   const [preset, setPreset] = useState<Preset>("tomorrow")
   const [picked, setPicked] = useState("")
   const [saved, setSaved] = useState(false)
@@ -58,10 +59,10 @@ function RemindMe() {
 
   const title = saved ? "Sorted. See you then." : skipping ? `Skip "${moduleMeta[skipping].title}" for now?` : "Pause here?"
   const lede = saved
-    ? `We'll remind you by text or email ${label}, with a link straight back to where you left off.`
+    ? `We'll text ${app.mobile || "you"} ${label}, with a link straight back to where you left off.`
     : skipping
-      ? "No problem — we'll remind you to send it, and you carry straight on with the next step."
-      : `${progress.done} of ${progress.total} done. Everything's saved. Come back on any device — the link in your message opens right here.`
+      ? "No problem — we'll text you a reminder, and you carry straight on with the next step."
+      : `${progress.done} of ${progress.total} done. Everything's saved. Come back on any device — the link in your text opens right here.`
 
   return (
     <StepFrame
@@ -111,7 +112,7 @@ function RemindMe() {
           <ul className="flex flex-col gap-3 text-sm text-muted-foreground">
             <li className="flex items-start gap-3">
               <BellRing className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
-              One reminder by text or email. If you miss it, we try once more, then{" "}
+              One reminder by text. If you miss it, we try once more, then{" "}
               {rep ? `${rep.name} gives you a call` : "your course advisor calls"}.
             </li>
             <li className="flex items-start gap-3">

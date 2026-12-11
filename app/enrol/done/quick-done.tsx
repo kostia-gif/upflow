@@ -17,6 +17,7 @@ export function QuickEnrolDone() {
   const price = plan ? planPriceLine(course, plan) : undefined
   const method = app.moduleData.pay?.methodLabel
   const idStillToSend = app.moduleData["further-info"]?.idPhoto === "later"
+  const usiFollowUp = app.moduleData["further-info"]?.usiFollowUp === "yes"
 
   const nextSteps: { icon: LucideIcon; title: string; detail: string }[] = [
     {
@@ -81,15 +82,24 @@ export function QuickEnrolDone() {
         ))}
       </ol>
 
-      {idStillToSend && (
+      {(idStillToSend || usiFollowUp) && (
         <div className="flex flex-col gap-1 rounded-2xl bg-warning-soft p-4 text-sm leading-relaxed">
           <p className="font-semibold text-warning">Still with us</p>
-          <p>
-            <Link href={`${ENROL_STEPS_PATH}/further-info`} className="font-medium underline underline-offset-4">
-              Photo ID
-            </Link>{" "}
-            — still to send. We&apos;ll remind you by text or email.
-          </p>
+          <ul className="flex flex-col gap-1">
+            {idStillToSend && (
+              <li>
+                <Link href={`${ENROL_STEPS_PATH}/further-info`} className="font-medium underline underline-offset-4">
+                  Photo ID
+                </Link>{" "}
+                — still to send. We&apos;ll text you a reminder.
+              </li>
+            )}
+            {usiFollowUp && (
+              <li>
+                <span className="font-medium">Your USI</span> — student services will contact you to set one up.
+              </li>
+            )}
+          </ul>
         </div>
       )}
 

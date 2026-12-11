@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { BookOpen, LogIn, PhoneCall, type LucideIcon } from "lucide-react"
 import { toast } from "sonner"
 import { BANK_TRANSFER_METHOD } from "@/components/apply/modules/pay"
@@ -10,12 +9,12 @@ import { StatusTracker } from "@/components/apply/status-tracker"
 import { StepFrame } from "@/components/apply/step-frame"
 import { useApplication } from "@/lib/application/context"
 import { isComplete } from "@/lib/application/reducer"
-import { moduleMeta } from "@/lib/config/modules"
 import { formatMoney, nextPaymentDate, PLAN_TITLES, quoteFor, tierFor, transferDetailsFor } from "@/lib/enrol/pricing"
 import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 import { formatDayMonth } from "@/lib/format"
 import type { ModuleId } from "@/lib/types"
 import { QuickEnrolDone } from "./quick-done"
+import { followUps, StillWithUs } from "./still-with-us"
 
 const FINISH_LATER_STEPS: ModuleId[] = ["education", "work-goals", "usi", "support-needs", "about-you"]
 
@@ -32,7 +31,7 @@ function EnrolledDone() {
   const awaitingTransfer = payment?.method === BANK_TRANSFER_METHOD && !!quote
   const paid = !!app.paidAt && !!quote && plan !== "contact"
   const nextPayment = paid && plan && app.paidAt ? nextPaymentDate(plan, app.paidAt) : undefined
-  const pending = FINISH_LATER_STEPS.filter((m) => app.modules[m] === "later" || app.modules[m] === "checking")
+  const pending = followUps(app, FINISH_LATER_STEPS, "still to do")
   const transfer = transferDetailsFor(brand, app)
 
   const nextSteps: { icon: LucideIcon; title: string; detail: string; action?: boolean }[] = [
@@ -133,22 +132,11 @@ function EnrolledDone() {
         ))}
       </ul>
 
-      {pending.length > 0 && (
-        <div className="flex flex-col gap-2 rounded-2xl bg-warning-soft p-4 text-sm leading-relaxed">
-          <p className="font-semibold text-warning">Still with us</p>
-          <ul className="flex flex-col gap-1">
-            {pending.map((m) => (
-              <li key={m}>
-                <Link href={`${ENROL_STEPS_PATH}/${m}`} className="font-medium underline underline-offset-4">
-                  {moduleMeta[m].title}
-                </Link>{" "}
-                — {app.modules[m] === "checking" ? "being checked" : "still to do"}
-              </li>
-            ))}
-          </ul>
-          <p className="text-muted-foreground">Finish these any time in your first two weeks.</p>
-        </div>
-      )}
+      <StillWithUs items={pending}>
+        {pending.some((p) => p.canDoNow)
+          ? "Finish these any time in your first two weeks."
+          : "Nothing for you to do right now. We'll text you if we need anything."}
+      </StillWithUs>
 
       <RepCard channel="text" intro="Questions before you start? Just ask" />
 
@@ -164,7 +152,7 @@ const ASSESSMENT_STEPS = ["Submitted", "Being assessed", "Offer", "You accept", 
 function ApplicationInDone() {
   const { app, brand, rep, modules } = useApplication()
   const firstName = app.firstName?.trim()
-  const pending = modules.filter((m) => app.modules[m] === "later" || app.modules[m] === "checking")
+  const pending = followUps(app, modules, "still to send")
 
   return (
     <div className="flex flex-col gap-6 px-5 pb-10 pt-6">
@@ -176,28 +164,9 @@ function ApplicationInDone() {
 
       <StatusTracker current="Being assessed" steps={ASSESSMENT_STEPS} />
 
-      {pending.length > 0 && (
-        <div className="flex flex-col gap-2 rounded-2xl bg-warning-soft p-4 text-sm leading-relaxed">
-          <p className="font-semibold text-warning">Still with us</p>
-          <ul className="flex flex-col gap-1">
-            {pending.map((m) => (
-              <li key={m}>
-                {app.modules[m] === "later" ? (
-                  <Link href={`${ENROL_STEPS_PATH}/${m}`} className="font-medium underline underline-offset-4">
-                    {moduleMeta[m].title}
-                  </Link>
-                ) : (
-                  moduleMeta[m].title
-                )}{" "}
-                — {app.modules[m] === "checking" ? "being checked" : "still to send"}
-              </li>
-            ))}
-          </ul>
-          <p className="text-muted-foreground">
-            Admissions can start without these. We&apos;ll remind you by text or email about anything still to send.
-          </p>
-        </div>
-      )}
+      <StillWithUs items={pending}>
+        Admissions can start without these. We&apos;ll text you about anything still to send.
+      </StillWithUs>
 
       <RepCard channel="text" intro="Questions while you wait? Just ask" />
 
