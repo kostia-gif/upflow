@@ -65,7 +65,7 @@ export default function EnrolStartPage() {
             detail={`Try it for ${course.guaranteeDays} days. If it isn't for you, tell us and we refund everything you've paid.`}
           />
         )}
-        <FacultyWelcome brand={brand.id} courseTitle={course.shortTitle} />
+        {!enrolAndPay && <FacultyWelcome brand={brand.id} courseTitle={course.shortTitle} />}
         <OutcomeCallout outcomes={course.outcomes} />
         {enrolAndPay ? (
           <section aria-labelledby="enrol-needs" className="flex flex-col gap-3 rounded-2xl border border-border p-4">
