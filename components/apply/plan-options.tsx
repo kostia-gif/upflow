@@ -2,7 +2,6 @@
 
 import { Check } from "lucide-react"
 import { useState } from "react"
-import { GuaranteeLine } from "@/components/apply/money-back-guarantee"
 import { TextLink } from "@/components/apply/primitives"
 import { TextField } from "@/components/apply/text-field"
 import { useApplication } from "@/lib/application/context"
@@ -147,14 +146,11 @@ export function PlanOptions({ tier, advisor }: { tier: PricingTier; advisor: str
         </button>
       </div>
 
-      <div className="flex flex-col gap-2">
-        {course.guaranteeDays && <GuaranteeLine days={course.guaranteeDays} />}
-        {practical && (
-          <p className="text-pretty text-xs leading-relaxed text-muted-foreground">
-            {practical} On campus, by video call, or by sending a recording.
-          </p>
-        )}
-      </div>
+      {practical && (
+        <p className="text-pretty text-xs leading-relaxed text-muted-foreground">
+          {practical} On campus, by video call, or by sending a recording.
+        </p>
+      )}
 
       {codeOpen ? (
         <div className="flex flex-col gap-2">

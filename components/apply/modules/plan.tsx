@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { MoneyBackGuarantee } from "@/components/apply/money-back-guarantee"
 import { chosenTierPlan, PlanOptions } from "@/components/apply/plan-options"
 import { PrimaryButton } from "@/components/apply/primitives"
 import { advisorWording } from "@/lib/application/advisor"
@@ -37,6 +38,14 @@ export function PlanModule({ onComplete }: ModuleProps) {
           </Link>
         )}
       </div>
+      {course.guaranteeDays && (
+        <MoneyBackGuarantee
+          days={course.guaranteeDays}
+          size="feature"
+          title={`${course.guaranteeDays}-day money-back guarantee on every plan`}
+          detail={`Whichever you pick, you can change your mind. Tell us within ${course.guaranteeDays} days for a full refund.`}
+        />
+      )}
       <PlanOptions tier={tier} advisor={advisorWording(rep).subject} />
       <PrimaryButton disabled={!plan} onClick={() => onComplete("done", { plan: plan ?? "" })}>
         Next

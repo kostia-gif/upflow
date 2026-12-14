@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation"
 import { Clock, CreditCard, Fingerprint } from "lucide-react"
 import { FacultyWelcome } from "@/components/apply/faculty-welcome"
+import { GuaranteeLine, MoneyBackGuarantee } from "@/components/apply/money-back-guarantee"
 import { OutcomeCallout } from "@/components/apply/outcome-callout"
 import { TextLink } from "@/components/apply/primitives"
 import { Segmented } from "@/components/apply/segmented"
@@ -49,12 +50,21 @@ export default function EnrolStartPage() {
           : "About 10 minutes. Have your degree certificate or transcript and a CV handy, or add them later."
       }
       showRep={false}
+      footer={course.guaranteeDays ? <GuaranteeLine days={course.guaranteeDays} /> : undefined}
       cta={brand.applyCta}
       ctaDisabled={!ready}
       onCta={() => router.push("/enrol/you")}
       secondary={<TextLink href="/">Not sure yet? Back to the overview</TextLink>}
     >
       <div className="flex flex-col gap-6">
+        {course.guaranteeDays && (
+          <MoneyBackGuarantee
+            days={course.guaranteeDays}
+            size="feature"
+            title="Get started, no risk"
+            detail={`Try it for ${course.guaranteeDays} days. If it isn't for you, tell us and we refund everything you've paid.`}
+          />
+        )}
         <FacultyWelcome brand={brand.id} courseTitle={course.shortTitle} />
         <OutcomeCallout outcomes={course.outcomes} />
         {enrolAndPay ? (
