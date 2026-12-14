@@ -278,12 +278,12 @@ export default function IntroPage() {
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between sm:gap-10">
           <div className="flex max-w-2xl flex-col gap-3">
             <span className="text-xs font-semibold uppercase tracking-[0.14em] text-background/60">New journey · proof of concept</span>
-            <h2 className="font-sans text-2xl font-semibold tracking-tight">Continue in WhatsApp</h2>
+            <h2 className="font-sans text-2xl font-semibold tracking-tight">Continue by SMS</h2>
             <p className="text-pretty text-base leading-relaxed text-background/75">
-              The student stops in the browser and the enrolment carries on in one WhatsApp thread: a thank-you with
-              what&apos;s done and what&apos;s left, the course advisor added to the same chat, an AI assistant that
-              triages and hands over, documents sent as photos, and a signature to finish. Opening the browser from
-              the thread needs no code.
+              The student stops in the browser and the enrolment carries on in one text thread: a thank-you with
+              what&apos;s done and what&apos;s left, the course advisor in the same conversation, an AI assistant that
+              triages and hands over, documents sent as photos, and a link to sign. Opening the browser from the
+              thread needs no code. The same journey can be switched to WhatsApp.
             </p>
           </div>
           <div className="flex shrink-0 flex-col gap-2">

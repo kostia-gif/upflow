@@ -20,18 +20,19 @@ const beats = [
   { icon: PenLine, title: "Sign, and you're enrolled", body: "The agreement is summarised in the thread and signed with a finger. Nothing left to do in a form." },
 ]
 
+/** SMS comes first: it is the channel the journey opens on. */
 const channels: { id: Channel; label: string; title: string; note: string }[] = [
-  {
-    id: "whatsapp",
-    label: "WhatsApp",
-    title: "Continue in WhatsApp",
-    note: "Rich thread: named senders, a group with the advisor, cards, tap-to-reply buttons, documents and a signature pad in the chat.",
-  },
   {
     id: "sms",
     label: "SMS",
     title: "Continue by SMS",
-    note: "Same script under carrier rules: plain text from one number, numbered replies instead of buttons, photos via MMS, and a link out for anything richer — like signing.",
+    note: "Plain text from one number under carrier rules: numbered replies instead of buttons, photos via MMS, and a link out for anything richer — like signing.",
+  },
+  {
+    id: "whatsapp",
+    label: "WhatsApp",
+    title: "Continue in WhatsApp",
+    note: "Same script as a rich thread: named senders, a group with the advisor, cards, tap-to-reply buttons, documents and a signature pad in the chat.",
   },
 ]
 
@@ -51,7 +52,7 @@ function Journey() {
   const params = useSearchParams()
   const { state, dispatch } = useApplication()
   const [beat, setBeat] = useState(0)
-  const [channel, setChannel] = useState<Channel>(params.get("channel") === "sms" ? "sms" : "whatsapp")
+  const [channel, setChannel] = useState<Channel>(params.get("channel") === "whatsapp" ? "whatsapp" : "sms")
   const [seeded, setSeeded] = useState(false)
   const requested = params.get("brand")
   const brand = isBrandId(requested) ? requested : isBrandId(state.dev.brand) ? state.dev.brand : whatsappBrands[0]
