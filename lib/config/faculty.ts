@@ -49,3 +49,25 @@ export const facultyLeads: Record<BrandId, FacultyLead> = {
 export function getFacultyLead(brand: BrandId): FacultyLead {
   return facultyLeads[brand]
 }
+
+export type SchoolHead = {
+  name: string
+  role: string
+  /** Shown as a monogram until a photo is supplied. */
+  photo?: string
+  welcome: string
+}
+
+/** Who welcomes a new student once they've enrolled. Draft wording, to be confirmed by the person named. */
+const schoolHeads: Partial<Record<BrandId, SchoolHead>> = {
+  aipc: {
+    name: "Sandra",
+    role: "Head of School",
+    welcome:
+      "Welcome to AIPC. Deciding to start is the hardest part, and you've just done it. We're so glad you're here, and we'll be with you the whole way.",
+  },
+}
+
+export function getSchoolHead(brand: BrandId): SchoolHead | undefined {
+  return schoolHeads[brand]
+}

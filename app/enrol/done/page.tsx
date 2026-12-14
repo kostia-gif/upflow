@@ -1,16 +1,17 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { BookOpen, LogIn, PhoneCall, type LucideIcon } from "lucide-react"
-import { toast } from "sonner"
+import { Mail } from "lucide-react"
 import { AdvisorCard } from "@/components/apply/advisor-card"
+import { WelcomeQuote } from "@/components/apply/faculty-welcome"
 import { PAYMENT_DECLINED } from "@/components/apply/modules/pay"
-import { Eyebrow, Lede, PrimaryButton, SecondaryButton, TextLink, Title } from "@/components/apply/primitives"
+import { Eyebrow, Lede, SecondaryButton, TextLink, Title } from "@/components/apply/primitives"
 import { StatusTracker } from "@/components/apply/status-tracker"
 import { StepFrame } from "@/components/apply/step-frame"
 import { advisorWording, replyAnyTime } from "@/lib/application/advisor"
 import { useApplication } from "@/lib/application/context"
 import { isComplete } from "@/lib/application/reducer"
+import { getSchoolHead } from "@/lib/config/faculty"
 import { formatMoney, nextPaymentDate, PLAN_TITLES, quoteFor, tierFor } from "@/lib/enrol/pricing"
 import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 import { addDays, formatDayMonth } from "@/lib/format"
@@ -37,45 +38,9 @@ function EnrolledDone() {
   const guaranteeUntil =
     paid && course.guaranteeDays && app.paidAt ? addDays(course.guaranteeDays, new Date(app.paidAt)) : undefined
   const pending = followUps(app, FINISH_LATER_STEPS, "still to do")
+  const head = getSchoolHead(brand.id)
 
-  const nextSteps: { icon: LucideIcon; title: string; detail: string; action?: boolean }[] = [
-    {
-      icon: LogIn,
-      title: "Log in to your learning portal",
-      detail: paid
-        ? `Your login is on its way to ${email}.`
-        : `Your login is sent to ${email} as soon as your first payment is in.`,
-      action: paid,
-    },
-    {
-      icon: BookOpen,
-      title: "Your first unit: Counselling foundations",
-      detail: paid ? "It's open in your portal now." : "It opens in your portal once your first payment is in.",
-    },
-    paid
-      ? {
-          icon: PhoneCall,
-          title: `${advisor} will check in this week`,
-          detail: "A quick call or text to see how you're settling in.",
-        }
-      : {
-          icon: PhoneCall,
-          title: `${advisor} will be in touch`,
-          detail: declined ? "To get your payment sorted with you." : "About payment, or to arrange an invoice.",
-        },
-  ]
-
-  return (
-    <div className="flex flex-col gap-6 px-5 pb-10 pt-6">
-      <div className="flex flex-col gap-3">
-        <Eyebrow>{paid ? "You're enrolled" : declined ? "We'll be in touch" : "Enrolment received"}</Eyebrow>
-        <Title>
-          {paid
-            ? `Welcome to ${brand.shortName}${name}. You can start today.`
-            : `Thanks${name}. Your enrolment is saved.`}
-        </Title>
-      </div>
-
+  const paymentCard = (
       <section aria-labelledby="receipt" className="flex flex-col gap-3 rounded-2xl border border-border p-4">
         <h2 id="receipt" className="text-sm font-semibold">
           {paid ? "Receipt" : "Payment"}
@@ -116,29 +81,40 @@ function EnrolledDone() {
             employer is paying.
           </p>
         )}
-        {paid && <p className="text-xs text-muted-foreground">Test mode, no payment was taken. A copy goes to {email}.</p>}
+        {paid && <p className="text-xs text-muted-foreground">Test mode, no payment was taken.</p>}
       </section>
+  )
 
-      <ul className="flex flex-col gap-3">
-        {nextSteps.map(({ icon: Icon, title, detail, action }) => (
-          <li key={title} className="flex flex-col gap-3 rounded-2xl border border-border p-4">
-            <div className="flex items-start gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
-                <Icon className="size-5" aria-hidden />
-              </span>
-              <span className="flex flex-col gap-0.5">
-                <span className="text-sm font-semibold">{title}</span>
-                <span className="text-sm leading-snug text-muted-foreground">{detail}</span>
-              </span>
-            </div>
-            {action && (
-              <PrimaryButton onClick={() => toast("The learning portal is mocked in this prototype.")}>
-                Log in to the portal
-              </PrimaryButton>
-            )}
-          </li>
-        ))}
-      </ul>
+  return (
+    <div className="flex flex-col gap-6 px-5 pb-10 pt-6">
+      <div className="flex flex-col gap-3">
+        <Eyebrow>{paid ? "You're enrolled" : declined ? "We'll be in touch" : "Enrolment received"}</Eyebrow>
+        <Title>
+          {paid
+            ? `Welcome to ${brand.shortName}${name}. You can start today.`
+            : `Thanks${name}. Your enrolment is saved.`}
+        </Title>
+      </div>
+
+      {declined && paymentCard}
+
+      {head && !declined && <WelcomeQuote quote={head.welcome} name={head.name} detail={head.role} photo={head.photo} />}
+
+      <div className="flex items-start gap-3 rounded-2xl bg-brand-soft p-4">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-background text-brand">
+          <Mail className="size-5" aria-hidden />
+        </span>
+        <div className="flex flex-col gap-0.5">
+          <h2 className="text-base font-semibold">Check your email</h2>
+          <p className="text-pretty text-sm leading-relaxed text-foreground/80">
+            {paid
+              ? `Your receipt and everything you need to get started are on their way to ${email}.`
+              : `We've sent a copy of your enrolment to ${email}. Everything you need to get started follows once your first payment is in.`}
+          </p>
+        </div>
+      </div>
+
+      {!declined && paymentCard}
 
       <StillWithUs items={pending}>
         {pending.some((p) => p.canDoNow)
