@@ -41,9 +41,8 @@ export function PlanModule({ onComplete }: ModuleProps) {
       {course.guaranteeDays && (
         <MoneyBackGuarantee
           days={course.guaranteeDays}
-          size="feature"
-          title={`${course.guaranteeDays}-day money-back guarantee on every plan`}
-          detail={`Whichever you pick, you can change your mind. Tell us within ${course.guaranteeDays} days for a full refund.`}
+          title={`${course.guaranteeDays}-day money-back guarantee on every plan.`}
+          detail=""
         />
       )}
       <PlanOptions tier={tier} advisor={advisorWording(rep).subject} />

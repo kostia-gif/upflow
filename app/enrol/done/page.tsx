@@ -3,9 +3,9 @@
 import { useRouter } from "next/navigation"
 import { Mail } from "lucide-react"
 import { AdvisorCard } from "@/components/apply/advisor-card"
-import { WelcomeQuote } from "@/components/apply/faculty-welcome"
 import { PAYMENT_DECLINED } from "@/components/apply/modules/pay"
 import { Eyebrow, Lede, SecondaryButton, TextLink, Title } from "@/components/apply/primitives"
+import { WelcomeVideo } from "@/components/apply/welcome-video"
 import { StatusTracker } from "@/components/apply/status-tracker"
 import { StepFrame } from "@/components/apply/step-frame"
 import { advisorWording, replyAnyTime } from "@/lib/application/advisor"
@@ -98,7 +98,7 @@ function EnrolledDone() {
 
       {declined && paymentCard}
 
-      {head && !declined && <WelcomeQuote quote={head.welcome} name={head.name} detail={head.role} photo={head.photo} />}
+      {head && !declined && <WelcomeVideo head={head} />}
 
       <div className="flex items-start gap-3 rounded-2xl bg-brand-soft p-4">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-background text-brand">
