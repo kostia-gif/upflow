@@ -2,6 +2,7 @@
 
 import { Check } from "lucide-react"
 import { useState } from "react"
+import { PracticalSessions } from "@/components/apply/practical-sessions"
 import { TextLink } from "@/components/apply/primitives"
 import { TextField } from "@/components/apply/text-field"
 import { useApplication } from "@/lib/application/context"
@@ -9,7 +10,6 @@ import {
   firstPaymentPeriod,
   formatMoney,
   PLAN_TITLES,
-  practicalLine,
   quoteFor,
   remainingLine,
   type PaymentPlan,
@@ -62,7 +62,6 @@ export function PlanOptions({ tier, advisor }: { tier: PricingTier; advisor: str
   const monthly = quoteFor(tier, "monthly")
   const fortnightly = quoteFor(tier, "fortnightly")
   const upfront = quoteFor(tier, "upfront")
-  const practical = practicalLine(course)
 
   const plans: PricedPlan[] = [
     {
@@ -146,11 +145,7 @@ export function PlanOptions({ tier, advisor }: { tier: PricingTier; advisor: str
         </button>
       </div>
 
-      {practical && (
-        <p className="text-pretty text-xs leading-relaxed text-muted-foreground">
-          {practical} On campus, by video call, or by sending a recording.
-        </p>
-      )}
+      {course.practical && <PracticalSessions practical={course.practical} />}
 
       {codeOpen ? (
         <div className="flex flex-col gap-2">

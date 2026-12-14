@@ -95,12 +95,6 @@ export function planPriceLine(course: CourseConfig, plan: PaymentPlan): string |
   return undefined
 }
 
-export function practicalLine(course: CourseConfig) {
-  if (!course.practical) return undefined
-  const { sessions, each } = course.practical
-  return `Plus ${sessions} practical sessions at ${formatMoney(each)} each, paid as you take them (${formatMoney(sessions * each)}).`
-}
-
 export function nextPaymentDate(plan: PaymentPlan, paidAt: string): string | undefined {
   if (plan === "fortnightly") return addDays(14, new Date(paidAt))
   if (plan === "monthly") {

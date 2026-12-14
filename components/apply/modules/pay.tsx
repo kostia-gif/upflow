@@ -16,6 +16,7 @@ import {
   paymentMethodReady,
 } from "@/components/apply/payment-method"
 import { chosenTierPlan } from "@/components/apply/plan-options"
+import { PracticalSessions } from "@/components/apply/practical-sessions"
 import { PrimaryButton } from "@/components/apply/primitives"
 import { advisorWording } from "@/lib/application/advisor"
 import { useApplication } from "@/lib/application/context"
@@ -24,7 +25,6 @@ import {
   firstPaymentPeriod,
   formatMoney,
   PLAN_TITLES,
-  practicalLine,
   quoteFor,
   remainingLine,
   selectedMajors,
@@ -94,7 +94,6 @@ export function PayModule({ onComplete }: ModuleProps) {
   const majors = selectedMajors(course, app)
   const byInvoice = plan === "contact"
   const advisor = advisorWording(rep)
-  const practical = practicalLine(course)
   const today = formatMoney(quote.today)
   const remaining = remainingLine(quote)
   const enrolmentLine = [
@@ -194,7 +193,7 @@ export function PayModule({ onComplete }: ModuleProps) {
               </ul>
             </details>
           )}
-          {practical && <p className="text-pretty text-xs leading-relaxed text-muted-foreground">{practical}</p>}
+          {course.practical && <PracticalSessions practical={course.practical} compact />}
         </div>
       </section>
 
