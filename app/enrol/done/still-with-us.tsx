@@ -1,6 +1,6 @@
 import Link from "next/link"
 import type { ReactNode } from "react"
-import { USI_FOLLOW_UP } from "@/components/apply/modules/au"
+import { USI_FOLLOW_UP } from "@/lib/enrol/usi"
 import { moduleMeta } from "@/lib/config/modules"
 import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 import type { Application, ModuleId } from "@/lib/types"

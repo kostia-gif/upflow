@@ -1,4 +1,4 @@
-import type { BrandConfig, CourseConfig, ModuleId, Rep } from "@/lib/types"
+import type { Application, BrandConfig, CourseConfig, ModuleId, PricingTier, Rep } from "@/lib/types"
 
 export type Sender = "assistant" | "rep" | "me"
 
@@ -28,6 +28,8 @@ export type Scene = {
   sheet?: "upload" | "transcript" | "sign"
   /** Mark a module in the shared application state when this scene plays. */
   complete?: { module: ModuleId; status: "done" | "checking" | "sent"; data?: Record<string, string> }
+  /** Set answers that live on the application itself, not on a step, when this scene plays. */
+  fields?: Partial<Application>
   /** Skip this module for the rest of the thread — the student has chosen to do it later. */
   defer?: ModuleId
   remind?: string
@@ -39,7 +41,10 @@ export type ScriptCtx = {
   firstName: string
   brand: BrandConfig
   course: CourseConfig
-  rep: Rep
+  /** The student's own advisor, when they have one. Threads without one speak for the advisor team. */
+  rep?: Rep
+  /** What the student's course costs on each plan, for courses that are paid for at enrolment. */
+  tier?: PricingTier
   campus: string
   holdUntil: string
   webviewHref: string
@@ -56,8 +61,10 @@ function joinList(items: string[]) {
 /** Modules the chat can finish, in the order the assistant offers them. */
 export const chatModules: ModuleId[] = ["identity", "money", "school-record", "credit", "statement", "sign"]
 
+/** The application thread: the student's advisor joins, and documents and the signature happen in the chat. */
 export function buildScript(ctx: ScriptCtx): Record<string, Scene> {
   const { firstName, brand, course, rep, campus, holdUntil, webviewHref, doneHref, remaining } = ctx
+  if (!rep) return {}
   const au = brand.country === "AU"
   const leftover = remaining.length
     ? ` ${remaining.length} short ${remaining.length === 1 ? "step is" : "steps are"} left — ${joinList(remaining.map((r) => r.toLowerCase()))}. I'll message you each one here, or you can knock them off in the browser now.`

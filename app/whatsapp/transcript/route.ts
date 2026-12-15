@@ -1,16 +1,21 @@
-import { whatsappBrands } from "@/lib/config/brands"
+import { threadBrands } from "@/lib/config/brands"
 import type { BrandId } from "@/lib/types"
+import { journeyFor, threadCourse } from "@/lib/whatsapp/journey"
+import type { Channel } from "@/lib/whatsapp/script"
 import { buildTranscript } from "@/lib/whatsapp/transcript"
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
   const brandParam = searchParams.get("brand")
-  const brand: BrandId = brandParam && (whatsappBrands as string[]).includes(brandParam) ? (brandParam as BrandId) : whatsappBrands[0]
+  const brand: BrandId = brandParam && (threadBrands as string[]).includes(brandParam) ? (brandParam as BrandId) : threadBrands[0]
+  const available = journeyFor(threadCourse(brand)).channels
   const channelParam = searchParams.get("channel")
-  const channels = channelParam === "sms" ? (["sms"] as const) : channelParam === "whatsapp" ? (["whatsapp"] as const) : (["whatsapp", "sms"] as const)
+  const requested: Channel[] = channelParam === "sms" ? ["sms"] : channelParam === "whatsapp" ? ["whatsapp"] : available
+  const offered = requested.filter((c) => available.includes(c))
+  const channels = offered.length > 0 ? offered : available
 
   const body = channels.map((c) => buildTranscript(brand, c)).join("\n\n\n")
-  const suffix = channels.length === 1 ? channels[0] : "whatsapp-and-sms"
+  const suffix = channels.join("-and-")
 
   return new Response(body, {
     headers: {

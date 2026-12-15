@@ -16,7 +16,7 @@ import {
 } from "lucide-react"
 import type { ComponentType } from "react"
 import { useApplication } from "@/lib/application/context"
-import { brandOrder, brands, whatsappBrands } from "@/lib/config/brands"
+import { brandOrder, brands, threadBrands } from "@/lib/config/brands"
 import { newApplication } from "@/lib/application/reducer"
 import { AIPC_DIPLOMA_ID, AIPC_MASTER_ID, defaultCourseFor, MONARCH_DIPLOMA_AI_ID } from "@/lib/config/courses"
 import type { BrandId } from "@/lib/types"
@@ -283,11 +283,12 @@ export default function IntroPage() {
               The student stops in the browser and the enrolment carries on in one text thread: a thank-you with
               what&apos;s done and what&apos;s left, the course advisor in the same conversation, an AI assistant that
               triages and hands over, documents sent as photos, and a link to sign. Opening the browser from the
-              thread needs no code. The same journey can be switched to WhatsApp.
+              thread needs no code. The NZ schools can switch the same journey to WhatsApp. The AIPC thread is the
+              Diploma, with the agreement and payment handed to the browser.
             </p>
           </div>
           <div className="flex shrink-0 flex-col gap-2">
-            {whatsappBrands.map((id) => (
+            {threadBrands.map((id) => (
               <Link
                 key={id}
                 href={`/whatsapp?brand=${id}`}

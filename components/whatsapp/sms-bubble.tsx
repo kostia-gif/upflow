@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils"
 type SmsBubbleProps = {
   item: Rendered
   brand: BrandConfig
-  rep: Rep
+  rep?: Rep
   modules: ModuleId[]
   statuses: Partial<Record<ModuleId, ModuleStatus>>
 }
@@ -49,7 +49,7 @@ function Url({ href, label }: { href: string; label: string }) {
  */
 export function SmsBubble({ item, brand, rep, modules, statuses }: SmsBubbleProps) {
   const m = item.message
-  const prefix = item.showSender && "from" in m && m.from !== "me" ? (m.from === "rep" ? `${rep.name} (${brand.shortName}): ` : `${brand.shortName}: `) : ""
+  const prefix = item.showSender && "from" in m && m.from !== "me" ? (m.from === "rep" && rep ? `${rep.name} (${brand.shortName}): ` : `${brand.shortName}: `) : ""
 
   switch (m.kind) {
     case "system":

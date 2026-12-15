@@ -8,6 +8,7 @@ import { Segmented } from "@/components/apply/segmented"
 import { TextField } from "@/components/apply/text-field"
 import { WhyWeAsk } from "@/components/apply/why-we-ask"
 import { useApplication } from "@/lib/application/context"
+import { USI_FOLLOW_UP } from "@/lib/enrol/usi"
 import { advisorWording } from "@/lib/application/advisor"
 import type { ModuleProps } from "./types"
 
@@ -68,7 +69,6 @@ export function SelectField({
 }
 
 /** Saved as the USI step's method when the applicant has no USI and student services will follow up. */
-export const USI_FOLLOW_UP = "follow-up"
 
 export const USI_FOLLOW_UP_NOTE = "Student services will contact you after you enrol to set one up."
 

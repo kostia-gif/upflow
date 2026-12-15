@@ -8,10 +8,9 @@ import { SignSheet, UploadSheet, type Attachment } from "@/components/whatsapp/s
 import { SmsBubble } from "@/components/whatsapp/sms-bubble"
 import { useApplication } from "@/lib/application/context"
 import { isComplete } from "@/lib/application/reducer"
-import { moduleMeta } from "@/lib/config/modules"
-import { formatDayMonth } from "@/lib/format"
 import type { ModuleId } from "@/lib/types"
-import { buildScript, chatModules, routeFreeText, type Channel, type Choice, type Message, type Scene } from "@/lib/whatsapp/script"
+import { buildThreadScript, journeyFor, threadLinks } from "@/lib/whatsapp/journey"
+import type { Channel, Choice, Message, Scene } from "@/lib/whatsapp/script"
 import { cn } from "@/lib/utils"
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -33,8 +32,9 @@ function numberedReplies(choices: Choice[]) {
 }
 
 export function WhatsAppChat({ channel = "whatsapp", onBeat }: { channel?: Channel; onBeat?: (beat: number) => void }) {
-  const sms = channel === "sms"
   const { app, brand, course, rep, modules, dispatch } = useApplication()
+  const journey = journeyFor(course)
+  const sms = channel === "sms" || !journey.channels.includes("whatsapp")
   const [log, setLog] = useState<Rendered[]>([])
   const [typing, setTyping] = useState<"assistant" | "rep" | null>(null)
   const [choices, setChoices] = useState<Scene["choices"]>()
@@ -50,29 +50,20 @@ export function WhatsAppChat({ channel = "whatsapp", onBeat }: { channel?: Chann
 
   const firstName = app.firstName?.trim() || "there"
   const fullName = [app.firstName, app.lastName].filter(Boolean).join(" ") || firstName
-  const campus = course.campuses.find((c) => c.id === app.campusId)?.name ?? course.campuses[0].name
-  const signHref = `/apply/welcome-back?brand=${brand.id}&via=${channel}&to=sign`
+  const signHref = threadLinks(course, channel).sign
 
-  const script = useMemo(() => {
-    if (!rep) return {}
-    return buildScript({
-      firstName,
-      brand,
-      course,
-      rep,
-      campus,
-      holdUntil: app.holdUntil ? formatDayMonth(app.holdUntil) : `${course.holdDays} days from now`,
-      webviewHref: `/apply/welcome-back?brand=${brand.id}&via=${channel}`,
-      doneHref: `/apply/welcome-back?brand=${brand.id}&via=${channel}&to=done`,
-      remaining: modules
-        .filter((m) => !chatModules.includes(m) && !isComplete(app, m))
-        .map((m) => moduleMeta[m].title),
-    })
+  const script = useMemo(
+    () => buildThreadScript({ app, brand, course, rep, modules, channel }),
     // Built once per brand: the chat only ever completes its own modules, so the leftovers never change mid-thread.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [firstName, brand, course, rep, campus, app.holdUntil, channel])
+    [firstName, brand, course, rep, app.campusId, app.holdUntil, channel],
+  )
+  const ready = Object.keys(script).length > 0
 
-  const chatModuleList = useMemo(() => chatModules.filter((m) => modules.includes(m)), [modules])
+  const chatModuleList = useMemo(
+    () => journey.chatModules.filter((m) => modules.includes(m)),
+    [journey, modules],
+  )
 
   const push = useCallback((message: Message) => {
     setLog((prev) => {
@@ -128,6 +119,7 @@ export function WhatsAppChat({ channel = "whatsapp", onBeat }: { channel?: Chann
           dispatch({ type: "SET_FIELDS", fields: { funding: scene.complete.data.funding as "loan" | "self" | "other" } })
         }
       }
+      if (scene.fields) dispatch({ type: "SET_FIELDS", fields: scene.fields })
       if (scene.defer) deferred.current.add(scene.defer)
       if (scene.remind) dispatch({ type: "SET_FIELDS", fields: { remindLabel: scene.remind, remindChannel: channel } })
 
@@ -166,10 +158,10 @@ export function WhatsAppChat({ channel = "whatsapp", onBeat }: { channel?: Chann
   )
 
   useEffect(() => {
-    if (started.current || !rep) return
+    if (started.current || !ready) return
     started.current = true
     void play("intro")
-  }, [play, rep])
+  }, [play, ready])
 
   useEffect(() => {
     const scroller = scrollerRef.current
@@ -211,7 +203,7 @@ export function WhatsAppChat({ channel = "whatsapp", onBeat }: { channel?: Chann
       say(text, next)
       return
     }
-    say(text, routeFreeText(text))
+    say(text, journey.route(text))
   }
 
   function dismissSheet() {
@@ -245,7 +237,7 @@ export function WhatsAppChat({ channel = "whatsapp", onBeat }: { channel?: Chann
     void play("signed")
   }
 
-  if (!rep) return null
+  if (!ready) return null
 
   const shortcode = brand.country === "AU" ? "0480 012 345" : "4040"
 
@@ -272,7 +264,7 @@ export function WhatsAppChat({ channel = "whatsapp", onBeat }: { channel?: Chann
           <div className="flex min-w-0 flex-1 flex-col leading-tight">
             <span className="truncate text-[15px] font-semibold">{brand.shortName} · Your enrolment</span>
             <span className="truncate text-xs opacity-80">
-              {brand.shortName} Assistant, {rep.name}, You
+              {[`${brand.shortName} Assistant`, rep?.name, "You"].filter(Boolean).join(", ")}
             </span>
           </div>
           <Video className="size-5 opacity-90" aria-hidden />
@@ -295,13 +287,13 @@ export function WhatsAppChat({ channel = "whatsapp", onBeat }: { channel?: Chann
           {log.map((item) =>
             sms ? (
               <SmsBubble key={item.id} item={item} brand={brand} rep={rep} modules={modules} statuses={app.modules} />
-            ) : (
+            ) : rep ? (
               <Bubble key={item.id} item={item} brand={brand} rep={rep} modules={modules} statuses={app.modules} />
-            ),
+            ) : null,
           )}
           {typing && (
             <div className="flex items-end gap-1.5 self-start">
-              {typing === "rep" ? (
+              {typing === "rep" && rep ? (
                 <Image src={rep.photo} alt="" width={28} height={28} className="size-7 rounded-full object-cover" />
               ) : (
                 <span className="w-7" aria-hidden />
@@ -352,7 +344,7 @@ export function WhatsAppChat({ channel = "whatsapp", onBeat }: { channel?: Chann
           send()
         }}
       >
-        {sms && (
+        {sms && journey.attachments && (
           <button type="button" aria-label="Camera" onClick={() => setSheet(sheet ?? "transcript")} className="px-1 text-foreground/50">
             <Camera className="size-6" aria-hidden />
           </button>
