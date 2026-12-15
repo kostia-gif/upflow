@@ -4,17 +4,10 @@ import Image from "next/image"
 import Link from "next/link"
 import type { ReactNode } from "react"
 import type { Rendered } from "@/components/whatsapp/bubbles"
-import { moduleMeta } from "@/lib/config/modules"
-import type { BrandConfig, ModuleId, ModuleStatus, Rep } from "@/lib/types"
+import type { BrandConfig } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
-type SmsBubbleProps = {
-  item: Rendered
-  brand: BrandConfig
-  rep: Rep
-  modules: ModuleId[]
-  statuses: Partial<Record<ModuleId, ModuleStatus>>
-}
+type SmsBubbleProps = { item: Rendered; brand: BrandConfig }
 
 /** Short branded link a carrier message would carry instead of a rich card. */
 export function smsLink(brand: BrandConfig, path: string) {
@@ -44,43 +37,25 @@ function Url({ href, label }: { href: string; label: string }) {
 }
 
 /**
- * Renders the same script as the WhatsApp thread under SMS constraints: plain text, no sender identity,
+ * Renders the same script as the WhatsApp thread under SMS constraints: plain text from one number,
  * no cards or buttons, links as URLs, photos via MMS. The gap between the two is the point of the toggle.
  */
-export function SmsBubble({ item, brand, rep, modules, statuses }: SmsBubbleProps) {
+export function SmsBubble({ item, brand }: SmsBubbleProps) {
   const m = item.message
-  const prefix = item.showSender && "from" in m && m.from !== "me" ? (m.from === "rep" ? `${rep.name} (${brand.shortName}): ` : `${brand.shortName}: `) : ""
 
   switch (m.kind) {
-    case "system":
-      return <Plain mine={false}>{`${brand.shortName}: ${m.text.replace(/ was added$/, " has joined this thread — reply here to reach them.")}`}</Plain>
-    case "remind":
-      return <Plain mine={false}>{`${brand.shortName}: ${m.label.replace(" · ", " for ")}.`}</Plain>
-    case "progress": {
-      const done = modules.filter((id) => ["done", "sent", "checking"].includes(statuses[id] ?? "todo"))
-      const waiting = modules.filter((id) => !done.includes(id))
-      return (
-        <Plain mine={false}>
-          {`${brand.shortName}: Done so far — ${done.map((id) => moduleMeta[id].title).join(", ")}.\nStill to do — ${waiting
-            .map((id) => `${moduleMeta[id].title} (${moduleMeta[id].timeLabel})`)
-            .join(", ")}.`}
-        </Plain>
-      )
-    }
     case "link":
       return (
         <Plain mine={false}>
-          {`${brand.shortName}: ${m.title} — `}
+          {`${m.title}: `}
           <Url href={m.href} label={smsLink(brand, m.href)} />
-          {`\n${m.body}`}
         </Plain>
       )
     case "doc":
       return (
         <Plain mine={false}>
-          {`${brand.shortName}: ${m.title} (PDF, 3 pages) — `}
+          {`${m.title} (PDF): `}
           <Url href="#" label={smsLink(brand, m.title)} />
-          {`\n${m.lines.join(" · ")}`}
         </Plain>
       )
     case "attachment":
@@ -94,6 +69,6 @@ export function SmsBubble({ item, brand, rep, modules, statuses }: SmsBubbleProp
     case "signed":
       return <Plain mine>{`Done — signed it in the browser.`}</Plain>
     default:
-      return <Plain mine={m.from === "me"}>{`${prefix}${m.text}`}</Plain>
+      return <Plain mine={m.from === "me"}>{m.text}</Plain>
   }
 }

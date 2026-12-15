@@ -3,6 +3,7 @@ import type { FlowId, ModuleId } from "@/lib/types"
 import { AddressModule } from "./address"
 import { SupportNeedsModule, UsiModule } from "./au"
 import { AboutYouModule, EducationModule, WorkGoalsModule } from "./au-profile"
+import { DeclarationsModule } from "./declarations"
 import { GovernmentModule } from "./government"
 import { IdentityModule } from "./identity"
 import { DegreeModule, EntryStatementModule, WorkHistoryModule } from "./masters"
@@ -46,6 +47,7 @@ export const moduleComponents: Record<ModuleId, ComponentType<ModuleProps>> = {
   "work-history": WorkHistoryModule,
   "entry-statement": EntryStatementModule,
   plan: PlanModule,
+  declarations: DeclarationsModule,
   pay: PayModule,
   details: DetailsModule,
   "further-info": FurtherInfoModule,

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation"
 import { Clock, CreditCard, Fingerprint } from "lucide-react"
 import { FacultyWelcome } from "@/components/apply/faculty-welcome"
+import { MoneyBackGuarantee } from "@/components/apply/money-back-guarantee"
 import { OutcomeCallout } from "@/components/apply/outcome-callout"
 import { TextLink } from "@/components/apply/primitives"
 import { Segmented } from "@/components/apply/segmented"
@@ -13,7 +14,7 @@ import { STUDY_MODES, type StudyMode } from "@/lib/enrol/masters"
 
 const enrolNeeds = [
   { icon: Clock, text: "About 8 minutes" },
-  { icon: CreditCard, text: "A card, phone wallet or bank account to pay with" },
+  { icon: CreditCard, text: "A card, Apple Pay or Google Pay to get started" },
   { icon: Fingerprint, text: "Your USI if you have it (we can sort it if not)" },
 ]
 
@@ -49,6 +50,15 @@ export default function EnrolStartPage() {
           : "About 10 minutes. Have your degree certificate or transcript and a CV handy, or add them later."
       }
       showRep={false}
+      footer={
+        course.guaranteeDays ? (
+          <MoneyBackGuarantee
+            days={course.guaranteeDays}
+            title="Get started, no risk."
+            detail={`${course.guaranteeDays}-day money-back guarantee.`}
+          />
+        ) : undefined
+      }
       cta={brand.applyCta}
       ctaDisabled={!ready}
       onCta={() => router.push("/enrol/you")}

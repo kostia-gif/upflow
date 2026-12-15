@@ -80,7 +80,8 @@ export function ApplicationProvider({ children }: { children: ReactNode }) {
       app,
       brand,
       course,
-      rep: getRep(app.rep),
+      // An advisor is only named when the applicant already spoke to them; nobody is assigned one by default.
+      rep: app.repAssigned === "spoken" ? getRep(app.rep) : undefined,
       modules,
       progress: progress(app, legacy),
       minutesLeft,

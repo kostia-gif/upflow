@@ -3,8 +3,9 @@
 import Link from "next/link"
 import { CreditCard, LogIn, PhoneCall, type LucideIcon } from "lucide-react"
 import { Eyebrow, Lede, TextLink, Title } from "@/components/apply/primitives"
-import { RepCard } from "@/components/apply/rep-card"
+import { AdvisorCard } from "@/components/apply/advisor-card"
 import { useApplication } from "@/lib/application/context"
+import { advisorWording, replyAnyTime } from "@/lib/application/advisor"
 import { PLAN_TITLES, planPriceLine } from "@/lib/enrol/pricing"
 import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 
@@ -12,11 +13,12 @@ import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
 export function QuickEnrolDone() {
   const { app, brand, course, rep } = useApplication()
   const firstName = app.firstName?.trim()
-  const advisor = rep?.name ?? "A course consultant"
+  const advisor = advisorWording(rep).subject
   const plan = app.paymentPlan
   const price = plan ? planPriceLine(course, plan) : undefined
   const method = app.moduleData.pay?.methodLabel
   const idStillToSend = app.moduleData["further-info"]?.idPhoto === "later"
+  const usiFollowUp = app.moduleData["further-info"]?.usiFollowUp === "yes"
 
   const nextSteps: { icon: LucideIcon; title: string; detail: string }[] = [
     {
@@ -81,19 +83,28 @@ export function QuickEnrolDone() {
         ))}
       </ol>
 
-      {idStillToSend && (
+      {(idStillToSend || usiFollowUp) && (
         <div className="flex flex-col gap-1 rounded-2xl bg-warning-soft p-4 text-sm leading-relaxed">
           <p className="font-semibold text-warning">Still with us</p>
-          <p>
-            <Link href={`${ENROL_STEPS_PATH}/further-info`} className="font-medium underline underline-offset-4">
-              Photo ID
-            </Link>{" "}
-            — still to send. We&apos;ll remind you by text or email.
-          </p>
+          <ul className="flex flex-col gap-1">
+            {idStillToSend && (
+              <li>
+                <Link href={`${ENROL_STEPS_PATH}/further-info`} className="font-medium underline underline-offset-4">
+                  Photo ID
+                </Link>{" "}
+                — still to send. We&apos;ll text you a reminder.
+              </li>
+            )}
+            {usiFollowUp && (
+              <li>
+                <span className="font-medium">Your USI</span> — student services will contact you to set one up.
+              </li>
+            )}
+          </ul>
         </div>
       )}
 
-      <RepCard channel="text" intro="Questions before your call? Just ask" />
+      <AdvisorCard title="Questions before your call?" detail={replyAnyTime(rep, "text")} />
 
       <div className="flex justify-center">
         <TextLink href="/">Back to {brand.shortName}</TextLink>

@@ -1,68 +1,46 @@
 "use client"
 
-import Link from "next/link"
-import { BookOpen, LogIn, PhoneCall, type LucideIcon } from "lucide-react"
-import { toast } from "sonner"
-import { BANK_TRANSFER_METHOD } from "@/components/apply/modules/pay"
-import { Eyebrow, Lede, PrimaryButton, TextLink, Title } from "@/components/apply/primitives"
-import { RepCard } from "@/components/apply/rep-card"
+import { useRouter } from "next/navigation"
+import { Mail } from "lucide-react"
+import { AdvisorCard } from "@/components/apply/advisor-card"
+import { PAYMENT_DECLINED } from "@/components/apply/modules/pay"
+import { Eyebrow, Lede, SecondaryButton, TextLink, Title } from "@/components/apply/primitives"
+import { WelcomeVideo } from "@/components/apply/welcome-video"
 import { StatusTracker } from "@/components/apply/status-tracker"
 import { StepFrame } from "@/components/apply/step-frame"
+import { advisorWording, replyAnyTime } from "@/lib/application/advisor"
 import { useApplication } from "@/lib/application/context"
 import { isComplete } from "@/lib/application/reducer"
-import { moduleMeta } from "@/lib/config/modules"
-import { formatMoney, nextPaymentDate, PLAN_TITLES, quoteFor, tierFor, transferDetailsFor } from "@/lib/enrol/pricing"
+import { getSchoolHead } from "@/lib/config/faculty"
+import { formatMoney, nextPaymentDate, PLAN_TITLES, quoteFor, tierFor } from "@/lib/enrol/pricing"
 import { ENROL_STEPS_PATH } from "@/lib/enrol/routes"
-import { formatDayMonth } from "@/lib/format"
+import { addDays, formatDayMonth } from "@/lib/format"
 import type { ModuleId } from "@/lib/types"
 import { QuickEnrolDone } from "./quick-done"
+import { followUps, StillWithUs } from "./still-with-us"
 
-const FINISH_LATER_STEPS: ModuleId[] = ["education", "work-goals", "usi", "support-needs", "about-you"]
+const FINISH_LATER_STEPS: ModuleId[] = ["education", "work-goals", "usi", "support-needs", "about-you", "declarations"]
 
 function EnrolledDone() {
+  const router = useRouter()
   const { app, brand, course, rep } = useApplication()
   const firstName = app.firstName?.trim()
   const name = firstName ? `, ${firstName}` : ""
   const email = app.email || "your email"
-  const advisor = rep?.name ?? "Your advisor"
+  const advisor = advisorWording(rep).subject
   const tier = tierFor(course, app)
   const plan = app.paymentPlan
   const quote = tier && plan ? quoteFor(tier, plan) : undefined
   const payment = app.moduleData.pay
-  const awaitingTransfer = payment?.method === BANK_TRANSFER_METHOD && !!quote
-  const paid = !!app.paidAt && !!quote && plan !== "contact"
+  const declined = payment?.issue === PAYMENT_DECLINED
+  const paid = !!app.paidAt && !!quote && plan !== "contact" && !declined
   const nextPayment = paid && plan && app.paidAt ? nextPaymentDate(plan, app.paidAt) : undefined
-  const pending = FINISH_LATER_STEPS.filter((m) => app.modules[m] === "later" || app.modules[m] === "checking")
-  const transfer = transferDetailsFor(brand, app)
+  const guaranteeUntil =
+    paid && course.guaranteeDays && app.paidAt ? addDays(course.guaranteeDays, new Date(app.paidAt)) : undefined
+  const pending = followUps(app, FINISH_LATER_STEPS, "still to do")
+  const head = getSchoolHead(brand.id)
 
-  const nextSteps: { icon: LucideIcon; title: string; detail: string; action?: boolean }[] = [
-    {
-      icon: LogIn,
-      title: "Log in to your learning portal",
-      detail: awaitingTransfer
-        ? `Your login is sent to ${email} as soon as your payment arrives.`
-        : `Your login is on its way to ${email}.`,
-      action: !awaitingTransfer,
-    },
-    {
-      icon: BookOpen,
-      title: "Your first unit: Counselling foundations",
-      detail: awaitingTransfer ? "It opens in your portal once your payment arrives." : "It's open in your portal now.",
-    },
-    { icon: PhoneCall, title: `${advisor} will check in this week`, detail: "A quick call or text to see how you're settling in." },
-  ]
-
-  return (
-    <div className="flex flex-col gap-6 px-5 pb-10 pt-6">
-      <div className="flex flex-col gap-3">
-        <Eyebrow>{awaitingTransfer ? "Almost there" : "You're enrolled"}</Eyebrow>
-        <Title>
-          {awaitingTransfer
-            ? `Thanks${name}. One bank transfer to go.`
-            : `Welcome to ${brand.shortName}${name}. You can start today.`}
-        </Title>
-      </div>
-
+  const paymentCard = (
       <section aria-labelledby="receipt" className="flex flex-col gap-3 rounded-2xl border border-border p-4">
         <h2 id="receipt" className="text-sm font-semibold">
           {paid ? "Receipt" : "Payment"}
@@ -81,76 +59,70 @@ function EnrolledDone() {
                 ? `${formatMoney(quote.instalments.each)} on ${formatDayMonth(nextPayment)}`
                 : "None, you've paid in full"}
             </dd>
+            {guaranteeUntil && (
+              <>
+                <dt className="text-muted-foreground">Guarantee</dt>
+                <dd className="font-medium">Money back until {formatDayMonth(guaranteeUntil)}</dd>
+              </>
+            )}
           </dl>
-        ) : awaitingTransfer && quote ? (
+        ) : declined ? (
           <>
-            <p className="text-sm leading-relaxed">
-              Send {formatMoney(quote.today)} from your banking app. You can start as soon as it arrives, and PayID
-              payments usually arrive within minutes.
+            <p className="text-pretty text-sm leading-relaxed">
+              Your card didn&apos;t go through, so nothing has been charged. It&apos;s often a daily limit or a
+              mistyped number. {advisor} will be in touch to sort it out with you, and you don&apos;t need to start
+              again.
             </p>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-              <dt className="text-muted-foreground">PayID</dt>
-              <dd className="font-medium">{transfer.payId}</dd>
-              <dt className="text-muted-foreground">Account name</dt>
-              <dd className="font-medium">{transfer.accountName}</dd>
-              <dt className="text-muted-foreground">BSB</dt>
-              <dd className="font-medium">{transfer.bsb}</dd>
-              <dt className="text-muted-foreground">Account</dt>
-              <dd className="font-medium">{transfer.account}</dd>
-              <dt className="text-muted-foreground">Reference</dt>
-              <dd className="font-medium">{transfer.reference}</dd>
-            </dl>
+            <SecondaryButton onClick={() => router.push(`${ENROL_STEPS_PATH}/pay`)}>Try another card</SecondaryButton>
           </>
         ) : (
-          <p className="text-sm leading-relaxed">
-            Nothing has been charged. {advisor} will call you to set up payment.
+          <p className="text-pretty text-sm leading-relaxed">
+            Nothing has been charged. {advisor} will be in touch about payment, or to arrange an invoice if your
+            employer is paying.
           </p>
         )}
-        {paid && <p className="text-xs text-muted-foreground">Test mode, no payment was taken. A copy goes to {email}.</p>}
-        {awaitingTransfer && (
-          <p className="text-xs text-muted-foreground">Test mode, these are not real bank details. A copy goes to {email}.</p>
-        )}
+        {paid && <p className="text-xs text-muted-foreground">Test mode, no payment was taken.</p>}
       </section>
+  )
 
-      <ul className="flex flex-col gap-3">
-        {nextSteps.map(({ icon: Icon, title, detail, action }) => (
-          <li key={title} className="flex flex-col gap-3 rounded-2xl border border-border p-4">
-            <div className="flex items-start gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
-                <Icon className="size-5" aria-hidden />
-              </span>
-              <span className="flex flex-col gap-0.5">
-                <span className="text-sm font-semibold">{title}</span>
-                <span className="text-sm leading-snug text-muted-foreground">{detail}</span>
-              </span>
-            </div>
-            {action && (
-              <PrimaryButton onClick={() => toast("The learning portal is mocked in this prototype.")}>
-                Log in to the portal
-              </PrimaryButton>
-            )}
-          </li>
-        ))}
-      </ul>
+  return (
+    <div className="flex flex-col gap-6 px-5 pb-10 pt-6">
+      <div className="flex flex-col gap-3">
+        <Eyebrow>{paid ? "You're enrolled" : declined ? "We'll be in touch" : "Enrolment received"}</Eyebrow>
+        <Title>
+          {paid
+            ? `Welcome to ${brand.shortName}${name}. You can start today.`
+            : `Thanks${name}. Your enrolment is saved.`}
+        </Title>
+      </div>
 
-      {pending.length > 0 && (
-        <div className="flex flex-col gap-2 rounded-2xl bg-warning-soft p-4 text-sm leading-relaxed">
-          <p className="font-semibold text-warning">Still with us</p>
-          <ul className="flex flex-col gap-1">
-            {pending.map((m) => (
-              <li key={m}>
-                <Link href={`${ENROL_STEPS_PATH}/${m}`} className="font-medium underline underline-offset-4">
-                  {moduleMeta[m].title}
-                </Link>{" "}
-                — {app.modules[m] === "checking" ? "being checked" : "still to do"}
-              </li>
-            ))}
-          </ul>
-          <p className="text-muted-foreground">Finish these any time in your first two weeks.</p>
+      {declined && paymentCard}
+
+      {head && !declined && <WelcomeVideo head={head} />}
+
+      <div className="flex items-start gap-3 rounded-2xl bg-brand-soft p-4">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-background text-brand">
+          <Mail className="size-5" aria-hidden />
+        </span>
+        <div className="flex flex-col gap-0.5">
+          <h2 className="text-base font-semibold">Check your email</h2>
+          <p className="text-pretty text-sm leading-relaxed text-foreground/80">
+            {paid
+              ? `Your receipt and everything you need to get started are on their way to ${email}.`
+              : `We've sent a copy of your enrolment to ${email}. Everything you need to get started follows once your first payment is in.`}
+          </p>
         </div>
-      )}
+      </div>
 
-      <RepCard channel="text" intro="Questions before you start? Just ask" />
+      {!declined && paymentCard}
+
+      <StillWithUs items={pending}>
+        {pending.some((p) => p.canDoNow)
+          ? "Finish these any time in your first two weeks."
+          : "Nothing for you to do right now. We'll text you if we need anything."}
+      </StillWithUs>
+
+      <AdvisorCard title="Questions before you start?" detail={replyAnyTime(rep, "text")} />
 
       <div className="flex justify-center">
         <TextLink href="/">Back to {brand.shortName}</TextLink>
@@ -164,42 +136,23 @@ const ASSESSMENT_STEPS = ["Submitted", "Being assessed", "Offer", "You accept", 
 function ApplicationInDone() {
   const { app, brand, rep, modules } = useApplication()
   const firstName = app.firstName?.trim()
-  const pending = modules.filter((m) => app.modules[m] === "later" || app.modules[m] === "checking")
+  const pending = followUps(app, modules, "still to send")
 
   return (
     <div className="flex flex-col gap-6 px-5 pb-10 pt-6">
       <div className="flex flex-col gap-3">
         <Eyebrow>Application in</Eyebrow>
         <Title>Thanks{firstName ? `, ${firstName}` : ""}. It&apos;s with admissions now.</Title>
-        <Lede>You&apos;ll hear from {rep?.name ?? "your advisor"} within two working days.</Lede>
+        <Lede>You&apos;ll hear from {advisorWording(rep).object} within two working days.</Lede>
       </div>
 
       <StatusTracker current="Being assessed" steps={ASSESSMENT_STEPS} />
 
-      {pending.length > 0 && (
-        <div className="flex flex-col gap-2 rounded-2xl bg-warning-soft p-4 text-sm leading-relaxed">
-          <p className="font-semibold text-warning">Still with us</p>
-          <ul className="flex flex-col gap-1">
-            {pending.map((m) => (
-              <li key={m}>
-                {app.modules[m] === "later" ? (
-                  <Link href={`${ENROL_STEPS_PATH}/${m}`} className="font-medium underline underline-offset-4">
-                    {moduleMeta[m].title}
-                  </Link>
-                ) : (
-                  moduleMeta[m].title
-                )}{" "}
-                — {app.modules[m] === "checking" ? "being checked" : "still to send"}
-              </li>
-            ))}
-          </ul>
-          <p className="text-muted-foreground">
-            Admissions can start without these. We&apos;ll remind you by text or email about anything still to send.
-          </p>
-        </div>
-      )}
+      <StillWithUs items={pending}>
+        Admissions can start without these. We&apos;ll text you about anything still to send.
+      </StillWithUs>
 
-      <RepCard channel="text" intro="Questions while you wait? Just ask" />
+      <AdvisorCard title="Questions while you wait?" detail={replyAnyTime(rep, "text")} />
 
       <div className="flex justify-center">
         <TextLink href="/">Back to {brand.shortName}</TextLink>
@@ -227,7 +180,7 @@ export default function EnrolDonePage() {
   if (!hydrated) return null
   if (course.flow === "online-enrol-pay") {
     if (!isComplete(app, "pay")) {
-      return <NotFinishedYet lede="Finish your steps and pay, and you can start straight away." />
+      return <NotFinishedYet lede="Finish your steps and lock it in, and you can start straight away." />
     }
     return <EnrolledDone />
   }

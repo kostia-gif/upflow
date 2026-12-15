@@ -6,7 +6,7 @@ import { useCallback } from "react"
 import { CodeEntry } from "@/components/apply/code-entry"
 import { ModuleRow } from "@/components/apply/module-row"
 import { Eyebrow, Lede, PrimaryButton, TextLink, Title } from "@/components/apply/primitives"
-import { RepCard } from "@/components/apply/rep-card"
+import { AdvisorCard } from "@/components/apply/advisor-card"
 import { ProgressSegments } from "@/components/apply/step-frame"
 import { useApplication } from "@/lib/application/context"
 import { isComplete } from "@/lib/application/reducer"
@@ -61,7 +61,7 @@ export default function EnrolStepsHubPage() {
   const allDone = othersDone && isComplete(app, last)
   const upNext = nextModule(state.lastModule)
   const next = upNext === last && !othersDone ? blockers[0] : upNext
-  const finalLabel = enrolAndPay ? "Review and pay" : "Review and submit"
+  const finalLabel = enrolAndPay ? "Lock it in and start" : "Review and submit"
 
   return (
     <div className="flex flex-col">
@@ -80,13 +80,13 @@ export default function EnrolStepsHubPage() {
               ? `All done${name}.`
               : progress.done === 0
                 ? enrolAndPay
-                  ? "A few quick things, then pay and enrol."
+                  ? "A few quick things, then you're ready to start."
                   : `Your steps${name}.`
                 : `Nice one${name}. ${progress.total - progress.done} to go.`}
           </Title>
           <Lede>
             {allDone
-              ? `We're checking the last bits. ${brand.shortName} will confirm by text or email.`
+              ? `We're checking the last bits. ${brand.shortName} will confirm by text.`
               : `${progress.done} of ${progress.total} done. Stop whenever — we save as you go.`}
           </Lede>
         </div>
@@ -95,12 +95,12 @@ export default function EnrolStepsHubPage() {
           <div className="flex items-start gap-3 rounded-2xl bg-muted p-3 text-sm leading-relaxed">
             <BellRing className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
             <p>
-              Reminder set for <strong>{app.remindLabel}</strong> by text or email.
+              We&apos;ll text you a reminder <strong>{app.remindLabel}</strong>.
             </p>
           </div>
         )}
 
-        <RepCard channel="text" />
+        <AdvisorCard />
 
         <ul className="flex flex-col gap-2">
           {modules.map((m) => (

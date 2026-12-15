@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Checkbox } from "@/components/ui/checkbox"
 import { PrimaryButton, SecondaryButton } from "@/components/apply/primitives"
 import { TextField } from "@/components/apply/text-field"
+import { advisorWording } from "@/lib/application/advisor"
 import { useApplication } from "@/lib/application/context"
 import { moduleMeta } from "@/lib/config/modules"
 import type { ModuleProps } from "./types"
@@ -89,7 +90,7 @@ export function SignModule({ onComplete }: ModuleProps) {
             </h2>
             <p className="text-pretty text-sm leading-relaxed text-foreground/80">
               You turned updates off when you started. Once you&apos;ve submitted, WhatsApp is the easiest place to
-              see your offer, send anything we still need, and reach {rep?.name ?? "your advisor"}.
+              see your offer, send anything we still need, and reach {advisorWording(rep).object}.
             </p>
           </div>
           <PrimaryButton disabled={!ready} onClick={() => submit(true)}>

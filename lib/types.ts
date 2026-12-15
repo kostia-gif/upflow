@@ -45,6 +45,7 @@ export type ModuleId =
   | "work-history"
   | "entry-statement"
   | "plan"
+  | "declarations"
   | "pay"
   | "details"
   | "further-info"
@@ -67,6 +68,15 @@ export type PricingTier = {
   fortnights: number
   monthly: number
   months: number
+}
+
+/** Entry is met by the school level, or by work history at or above a minimum age. */
+export type EntryRule = {
+  schoolLevel: string
+  /** Finished qualifications that meet entry on their own, whatever the school level. */
+  qualifications: string[]
+  minWorkYears: number
+  minAge: number
 }
 
 export type EligibilityQuestion = {
@@ -103,6 +113,9 @@ export type CourseConfig = {
   pricing?: PricingTier[]
   planPricing?: PlanPricing
   practical?: { sessions: number; each: number }
+  entry?: EntryRule
+  /** Days the money-back guarantee runs from enrolment, as advertised at checkout. */
+  guaranteeDays?: number
 }
 
 export type FundingId = "loan" | "self" | "other"
@@ -128,7 +141,8 @@ export type Application = {
   campusId?: string
   intakeId?: string
   rep?: string
-  repAssigned?: "spoken" | "assigned"
+  /** Set when the applicant already spoke to `rep` before applying; the only case an advisor is named. */
+  repAssigned?: "spoken"
   entryPath?: "A" | "B"
   firstName?: string
   lastName?: string

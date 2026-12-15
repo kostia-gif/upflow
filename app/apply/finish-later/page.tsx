@@ -7,6 +7,7 @@ import { toast } from "sonner"
 import { OptionCards } from "@/components/apply/option-cards"
 import { Segmented } from "@/components/apply/segmented"
 import { StepFrame } from "@/components/apply/step-frame"
+import { advisorWording } from "@/lib/application/advisor"
 import { useApplication } from "@/lib/application/context"
 import { minutesLabel, moduleMeta } from "@/lib/config/modules"
 import { addDays, formatDayMonth } from "@/lib/format"
@@ -133,7 +134,7 @@ function RemindMe() {
             <li className="flex items-start gap-3">
               <BellRing className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
               One message. If you miss it, we try once more, then{" "}
-              {rep ? `${rep.name} gives you a call` : "your course advisor calls"}.
+              {advisorWording(rep).object} gives you a call.
             </li>
             <li className="flex items-start gap-3">
               <MessageSquare className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />

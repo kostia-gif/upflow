@@ -26,7 +26,6 @@ export type Action =
   | { type: "SET_MODULE_STATUS"; module: ModuleId; status: ModuleStatus }
   | { type: "SET_MODULE_DATA"; module: ModuleId; data: Record<string, string> }
   | { type: "SUBMIT" }
-  | { type: "ASSIGN_ADVISOR" }
   | { type: "LOAD_APP"; app: Application }
   | { type: "SET_DEV"; dev: Partial<DevState> }
   | { type: "SET_BRAND"; brand: BrandId }
@@ -189,11 +188,6 @@ export function reducer(state: State, action: Action): State {
           channel: "app",
         },
       }
-    }
-    case "ASSIGN_ADVISOR": {
-      if (state.app.rep) return state
-      const b = getBrand(state.app.brand)
-      return { ...state, app: { ...state.app, rep: b.defaultAdvisor, repAssigned: "assigned" } }
     }
     case "LOAD_APP":
       return { ...state, app: action.app, dev: { ...state.dev, brand: action.app.brand } }

@@ -16,7 +16,7 @@ import {
 } from "lucide-react"
 import type { ComponentType } from "react"
 import { useApplication } from "@/lib/application/context"
-import { brandOrder, brands, whatsappBrands } from "@/lib/config/brands"
+import { brandOrder, brands, threadBrands } from "@/lib/config/brands"
 import { newApplication } from "@/lib/application/reducer"
 import { AIPC_DIPLOMA_ID, AIPC_MASTER_ID, defaultCourseFor, MONARCH_DIPLOMA_AI_ID } from "@/lib/config/courses"
 import type { BrandId } from "@/lib/types"
@@ -278,16 +278,17 @@ export default function IntroPage() {
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between sm:gap-10">
           <div className="flex max-w-2xl flex-col gap-3">
             <span className="text-xs font-semibold uppercase tracking-[0.14em] text-background/60">New journey · proof of concept</span>
-            <h2 className="font-sans text-2xl font-semibold tracking-tight">Continue in WhatsApp</h2>
+            <h2 className="font-sans text-2xl font-semibold tracking-tight">Continue by SMS</h2>
             <p className="text-pretty text-base leading-relaxed text-background/75">
-              The student stops in the browser and the enrolment carries on in one WhatsApp thread: a thank-you with
-              what&apos;s done and what&apos;s left, the course advisor added to the same chat, an AI assistant that
-              triages and hands over, documents sent as photos, and a signature to finish. Opening the browser from
-              the thread needs no code.
+              The student stops in the browser and the enrolment carries on in one text thread, one short message
+              at a time. They reply in their own words and AI works out what they meant, or the thread can fall
+              back to 1, 2, 3 menus. An advisor only comes in when the student asks for one. Opening the browser
+              from the thread needs no code. The NZ schools can switch the same journey to WhatsApp. The AIPC
+              thread is the Diploma, with the agreement and payment handed to the browser.
             </p>
           </div>
           <div className="flex shrink-0 flex-col gap-2">
-            {whatsappBrands.map((id) => (
+            {threadBrands.map((id) => (
               <Link
                 key={id}
                 href={`/whatsapp?brand=${id}`}

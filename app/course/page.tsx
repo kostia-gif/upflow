@@ -4,12 +4,12 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, Clock, MapPin, Wallet } from "lucide-react"
 import { useState } from "react"
+import { AdvisorCard } from "@/components/apply/advisor-card"
 import { Segmented } from "@/components/apply/segmented"
 import { Eyebrow } from "@/components/apply/primitives"
 import { useApplication } from "@/lib/application/context"
 import { defaultCourseFor, resolveCourse } from "@/lib/config/courses"
 import { totalMinutesFor } from "@/lib/config/modules"
-import { getRep } from "@/lib/config/reps"
 import { cn, frameClass } from "@/lib/utils"
 
 export default function CoursePage() {
@@ -18,7 +18,6 @@ export default function CoursePage() {
     { courseId: defaultCourseFor(state.dev.brand).id, brand: state.dev.brand },
     !!state.dev.aipcLegacy,
   )
-  const rep = getRep(brand.defaultAdvisor)
   const [campusId, setCampusId] = useState(course.campuses[0].id)
   const [intakeId, setIntakeId] = useState(course.intakes[0].id)
   const [elig, setElig] = useState<Record<string, string>>({})
@@ -126,20 +125,7 @@ export default function CoursePage() {
           <p className="text-sm text-muted-foreground">Your answers carry into the application. Skip it if you like.</p>
         </section>
 
-        {rep && (
-          <section className="flex items-center gap-3 rounded-2xl bg-brand-soft/50 p-3">
-            <Image src={rep.photo} alt={rep.name} width={48} height={48} className="size-12 rounded-full object-cover" />
-            <div className="flex flex-col">
-              <span className="text-sm font-semibold">Talk to {rep.name} first</span>
-              <span className="text-xs text-muted-foreground">
-                {rep.role} · {brand.shortName}
-              </span>
-            </div>
-            <a href={rep.whatsapp} className="ml-auto text-sm font-medium text-brand">
-              WhatsApp
-            </a>
-          </section>
-        )}
+        <AdvisorCard title="Not sure yet? Start anyway" />
       </div>
 
       <div className="sticky bottom-0 flex flex-col gap-2 border-t border-border bg-background/95 px-5 pb-safe pt-4 backdrop-blur sm:rounded-b-3xl">

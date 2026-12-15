@@ -102,8 +102,8 @@ export const brands: Record<BrandId, BrandConfig> = {
 
 export const brandOrder: BrandId[] = ["aipc", "monarch", "nzma", "elite", "yoobee"]
 
-/** Brands that have a "Continue in WhatsApp" thread in the prototype. */
-export const whatsappBrands: BrandId[] = ["aipc", "nzma", "elite", "yoobee"]
+/** Brands with a scripted "continue by message" thread in the prototype. Which channels each offers is set by its journey. */
+export const threadBrands: BrandId[] = ["aipc", "nzma", "elite", "yoobee"]
 
 export function getBrand(id: BrandId): BrandConfig {
   return brands[id]
