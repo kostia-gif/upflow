@@ -4,8 +4,20 @@ import { moduleMeta } from "@/lib/config/modules"
 import { tierFor } from "@/lib/enrol/pricing"
 import { addDays, formatDayMonth } from "@/lib/format"
 import type { Application, BrandConfig, BrandId, CourseConfig, ModuleId, Rep } from "@/lib/types"
-import { buildEnrolScript, enrolChatModules, routeEnrolFreeText } from "@/lib/whatsapp/enrol-script"
-import { buildScript, chatModules, routeFreeText, type Channel, type Scene, type ScriptCtx } from "@/lib/whatsapp/script"
+import { buildEnrolScript, enrolChatModules, enrolIntents, routeEnrolFreeText } from "@/lib/whatsapp/enrol-script"
+import {
+  applicationIntents,
+  buildScript,
+  chatModules,
+  routeFreeText,
+  type Channel,
+  type Intent,
+  type Scene,
+  type ScriptCtx,
+} from "@/lib/whatsapp/script"
+
+/** How typed replies are understood: read by AI, or matched to a fixed menu of options. */
+export type ReplyMode = "ai" | "menu"
 
 /** One scripted thread: which steps it can finish, on which channels, and how it reads typed replies. */
 export type Journey = {
@@ -15,6 +27,9 @@ export type Journey = {
   /** Whether documents are sent in the thread. */
   attachments: boolean
   build: (ctx: ScriptCtx) => Record<string, Scene>
+  /** Things a student may raise at any point; the AI reading their replies can route to these. */
+  intents: Intent[]
+  /** Keyword routing for typed replies when AI is off or unavailable. */
   route: (text: string) => string
 }
 
@@ -24,6 +39,7 @@ const applicationJourney: Journey = {
   chatModules,
   attachments: true,
   build: buildScript,
+  intents: applicationIntents,
   route: routeFreeText,
 }
 
@@ -33,6 +49,7 @@ const enrolmentJourney: Journey = {
   chatModules: enrolChatModules,
   attachments: false,
   build: buildEnrolScript,
+  intents: enrolIntents,
   route: routeEnrolFreeText,
 }
 

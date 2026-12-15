@@ -4,17 +4,15 @@ import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import {
   ArrowLeft,
-  Bot,
   CreditCard,
   Download,
   FileUp,
+  Globe,
   GraduationCap,
   ListChecks,
   MessageSquareText,
   PenLine,
-  UserRound,
   UsersRound,
-  Globe,
   type LucideIcon,
 } from "lucide-react"
 import { Suspense, useEffect, useState } from "react"
@@ -22,68 +20,110 @@ import { WhatsAppChat } from "@/components/whatsapp/chat"
 import { useApplication } from "@/lib/application/context"
 import { brands, threadBrands } from "@/lib/config/brands"
 import type { BrandId } from "@/lib/types"
-import { journeyFor, threadCourse, threadFixture, type Journey } from "@/lib/whatsapp/journey"
+import { journeyFor, threadCourse, threadFixture, type Journey, type ReplyMode } from "@/lib/whatsapp/journey"
 import type { Channel } from "@/lib/whatsapp/script"
 import { cn } from "@/lib/utils"
 
 type Story = { intro: string; beats: { icon: LucideIcon; title: string; body: string }[] }
 
+const ADVISOR_BEAT = {
+  icon: UsersRound,
+  title: "An advisor only when asked",
+  body: "The assistant answers the quick things. “Talk to an advisor” is a reply at every step, and the advisor answers in the same thread.",
+}
+
 /** How each journey is explained beside the phone. Beat order matches the `beat` numbers in its script. */
-function storyFor(kind: Journey["kind"], brandName: string, advisor: string): Story {
+function storyFor(kind: Journey["kind"], brandName: string): Story {
   if (kind === "enrolment") {
     return {
       intro:
-        "The student started in the browser and stopped. The quick questions carry on by text: their education, their work, their USI and their plan. The agreement and payment stay in the browser, one tap away. Tap the replies, or type your own question.",
+        "The student started in the browser and stopped. The quick questions carry on by message, one short message at a time. The agreement and payment stay in the browser, one tap away.",
       beats: [
-        { icon: MessageSquareText, title: "Thanks, and where you're up to", body: `${brandName} opens the thread: everything entered so far is saved, here's what's done and what's left.` },
-        { icon: UsersRound, title: "Questions answered, advice follows", body: "The assistant answers the quick things. Anything else goes to the course advisors, who reply in the same thread while the student keeps going." },
-        { icon: ListChecks, title: "The quick questions, by text", body: "School level and the entry check, what they want from the course, their USI and their plan. Each one is a short reply." },
-        { icon: CreditCard, title: "Agreement and payment in the browser", body: "A link signs the browser in with no code. The agreement can be opened and read there, and card details are never taken by text." },
-        { icon: GraduationCap, title: "Enrolled", body: "The thread confirms it and points to the email. Replies still reach a course advisor." },
+        { icon: MessageSquareText, title: "One short hello", body: `${brandName} says the enrolment is saved and asks one thing: shall we finish it here?` },
+        ADVISOR_BEAT,
+        { icon: ListChecks, title: "The quick questions", body: "School and the entry check, work and goals, USI and the plan. One message each." },
+        { icon: CreditCard, title: "Agreement and payment in the browser", body: "A link signs the browser in with no code. Card details are never taken by text." },
+        { icon: GraduationCap, title: "Enrolled", body: "One message confirms it and points to the email." },
       ],
     }
   }
   return {
     intro:
-      "The student started in the browser and stopped. The rest of the enrolment — a few details to confirm, the transcript and CV, a short personal statement, the signature — happens in one thread the advisor is part of. Tap the replies, or type your own question.",
+      "The student started in the browser and stopped. The rest happens in one thread, one short message at a time: details to confirm, documents, a short statement and the signature.",
     beats: [
-      { icon: MessageSquareText, title: "Thanks, and where you're up to", body: "The provider opens the thread: your place is saved, here's what's done and what's left." },
-      { icon: UserRound, title: "Your advisor joins the same chat", body: `${advisor} — the person from the enquiry — is added to the thread, not a separate number. Student and advisor share one history.` },
-      { icon: Bot, title: "AI triages, a human is one tap away", body: `The assistant answers the quick stuff and offers to hand over. Anything it isn't sure of goes straight to ${advisor}.` },
-      { icon: FileUp, title: "Details and documents in the chat", body: "The assistant confirms name and date of birth, reads an academic transcript and CV straight from a photo, and turns three short questions into a personal statement — each updating the application on the spot." },
-      { icon: PenLine, title: "Sign, and you're enrolled", body: "The agreement is summarised in the thread and signed with a finger. Nothing left to do in a form." },
+      { icon: MessageSquareText, title: "One short hello", body: `${brandName} says the place is held and asks one thing: shall we finish it here?` },
+      ADVISOR_BEAT,
+      { icon: FileUp, title: "Details and documents in the chat", body: "Name and date of birth, fees, a photo of the transcript, a CV and three short questions. One message each." },
+      { icon: PenLine, title: "Sign", body: "The agreement arrives in the thread. It is signed on a pad in WhatsApp, or through a link by SMS." },
+      { icon: GraduationCap, title: "Enrolled", body: "One message confirms it and links to what happens next." },
     ],
   }
 }
 
 /** SMS comes first: it is the channel the journey opens on. */
-const channels: { id: Channel; label: string; title: string; note: string }[] = [
-  {
-    id: "sms",
-    label: "SMS",
-    title: "Continue by SMS",
-    note: "Plain text from one number under carrier rules: numbered replies instead of buttons, photos via MMS, and a link out for anything richer — like signing.",
-  },
-  {
-    id: "whatsapp",
-    label: "WhatsApp",
-    title: "Continue in WhatsApp",
-    note: "Same script as a rich thread: named senders, a group with the advisor, cards, tap-to-reply buttons, documents and a signature pad in the chat.",
-  },
+const channels: { id: Channel; label: string; title: string }[] = [
+  { id: "sms", label: "SMS", title: "Continue by SMS" },
+  { id: "whatsapp", label: "WhatsApp", title: "Continue in WhatsApp" },
 ]
 
-const smsOnlyNote =
-  "Plain text from one number under carrier rules: numbered replies instead of buttons, and a link out to the browser for the agreement and payment."
+const modes: { id: ReplyMode; label: string; note: string }[] = [
+  {
+    id: "ai",
+    label: "AI replies",
+    note: "The student replies in their own words and AI works out what they meant. Tap the example replies to see it. The messages they receive are still the school's fixed wording.",
+  },
+  {
+    id: "menu",
+    label: "1, 2, 3 replies",
+    note: "The student picks from a fixed set of replies: a number by SMS, a button in WhatsApp. No AI involved.",
+  },
+]
 
 function isBrandId(v: string | null): v is BrandId {
   return !!v && (threadBrands as string[]).includes(v)
 }
 
+function Segmented<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string
+  options: { id: T; label: string }[]
+  value: T
+  onChange: (id: T) => void
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex rounded-full bg-background p-1 shadow-sm">
+      {options.map((o) => {
+        const active = o.id === value
+        return (
+          <button
+            key={o.id}
+            role="radio"
+            type="button"
+            aria-checked={active}
+            onClick={() => onChange(o.id)}
+            className={cn(
+              "flex-1 rounded-full py-2 text-sm font-semibold transition-colors",
+              active ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {o.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 function Journey() {
   const params = useSearchParams()
-  const { state, rep, dispatch } = useApplication()
+  const { state, dispatch } = useApplication()
   const [beat, setBeat] = useState(0)
   const [picked, setPicked] = useState<Channel>(params.get("channel") === "whatsapp" ? "whatsapp" : "sms")
+  const [mode, setMode] = useState<ReplyMode>(params.get("mode") === "menu" ? "menu" : "ai")
   const [seeded, setSeeded] = useState(false)
   const requested = params.get("brand")
   const brand = isBrandId(requested) ? requested : isBrandId(state.dev.brand) ? state.dev.brand : threadBrands[0]
@@ -94,16 +134,18 @@ function Journey() {
   useEffect(() => {
     dispatch({ type: "SET_DEV", dev: { brand, returning: true, returningVerified: true, aipcLegacy: false } })
     dispatch({ type: "LOAD_APP", app: threadFixture(brand, channel) })
+    setBeat(0)
     setSeeded(true)
-    // Re-seed whenever the channel flips so both threads start from the same point.
+    // Re-seed whenever the channel or reply mode flips so every thread starts from the same point.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [channel])
+  }, [channel, mode])
 
   const current = channels.find((c) => c.id === channel) ?? channels[0]
+  const currentMode = modes.find((m) => m.id === mode) ?? modes[0]
 
   if (!seeded) return null
 
-  const story = storyFor(journey.kind, brands[brand].shortName, rep?.name ?? "The advisor")
+  const story = storyFor(journey.kind, brands[brand].shortName)
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-6 sm:px-8 lg:flex-row lg:items-start lg:gap-14 lg:py-12">
@@ -150,7 +192,6 @@ function Journey() {
           <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
             <span className="font-semibold text-foreground">Opening the browser from here needs no code.</span> The
             link is minted for this {channel === "sms" ? "mobile" : "WhatsApp"} number, so the phone that taps it is the phone we already verified.
-            It signs the browser in silently and lands on the same step.
           </p>
         </div>
       </aside>
@@ -158,35 +199,12 @@ function Journey() {
       <div className="flex w-full flex-col items-center gap-4 lg:flex-1">
         <div className="flex w-full max-w-[400px] flex-col gap-2">
           {available.length > 1 && (
-            <div role="tablist" aria-label="Channel" className="flex rounded-full bg-background p-1 shadow-sm">
-              {available.map((c) => {
-                const active = c.id === channel
-                return (
-                  <button
-                    key={c.id}
-                    role="tab"
-                    type="button"
-                    aria-selected={active}
-                    onClick={() => {
-                      setBeat(0)
-                      setPicked(c.id)
-                    }}
-                    className={cn(
-                      "flex-1 rounded-full py-2 text-sm font-semibold transition-colors",
-                      active ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {c.label}
-                  </button>
-                )
-              })}
-            </div>
+            <Segmented label="Channel" options={available} value={channel} onChange={setPicked} />
           )}
-          <p className="text-pretty px-2 text-center text-xs leading-relaxed text-muted-foreground">
-            {available.length > 1 ? current.note : smsOnlyNote}
-          </p>
+          <Segmented label="How replies are read" options={modes} value={mode} onChange={setMode} />
+          <p className="text-pretty px-2 text-center text-xs leading-relaxed text-muted-foreground">{currentMode.note}</p>
           <a
-            href={`/whatsapp/transcript?brand=${brand}&channel=${channel}`}
+            href={`/whatsapp/transcript?brand=${brand}&channel=${channel}&mode=${mode}`}
             download
             className="inline-flex items-center justify-center gap-1.5 self-center text-xs font-medium text-foreground underline-offset-4 hover:underline"
           >
@@ -196,7 +214,7 @@ function Journey() {
         </div>
         <div className="h-[calc(100svh-3rem)] w-full max-w-[400px] overflow-hidden rounded-[2rem] border-[6px] border-foreground bg-foreground shadow-2xl sm:h-[800px]">
           <div className="h-full overflow-hidden rounded-[1.6rem]">
-            <WhatsAppChat key={channel} channel={channel} onBeat={setBeat} />
+            <WhatsAppChat key={`${channel}-${mode}`} channel={channel} mode={mode} onBeat={setBeat} />
           </div>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { threadBrands } from "@/lib/config/brands"
 import type { BrandId } from "@/lib/types"
-import { journeyFor, threadCourse } from "@/lib/whatsapp/journey"
+import { journeyFor, threadCourse, type ReplyMode } from "@/lib/whatsapp/journey"
 import type { Channel } from "@/lib/whatsapp/script"
 import { buildTranscript } from "@/lib/whatsapp/transcript"
 
@@ -13,9 +13,10 @@ export async function GET(request: Request) {
   const requested: Channel[] = channelParam === "sms" ? ["sms"] : channelParam === "whatsapp" ? ["whatsapp"] : available
   const offered = requested.filter((c) => available.includes(c))
   const channels = offered.length > 0 ? offered : available
+  const mode: ReplyMode = searchParams.get("mode") === "menu" ? "menu" : "ai"
 
-  const body = channels.map((c) => buildTranscript(brand, c)).join("\n\n\n")
-  const suffix = channels.join("-and-")
+  const body = channels.map((c) => buildTranscript(brand, c, mode)).join("\n\n\n")
+  const suffix = `${channels.join("-and-")}-${mode}`
 
   return new Response(body, {
     headers: {

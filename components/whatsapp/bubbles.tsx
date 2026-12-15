@@ -2,22 +2,22 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { BellRing, Check, CheckCheck, CheckCircle2, Circle, ExternalLink, FileText, ImageIcon, PenLine } from "lucide-react"
+import { Check, CheckCheck, ExternalLink, FileText, ImageIcon, PenLine } from "lucide-react"
 import type { ReactNode } from "react"
-import { moduleMeta } from "@/lib/config/modules"
 import type { Message } from "@/lib/whatsapp/script"
-import type { BrandConfig, ModuleId, ModuleStatus, Rep } from "@/lib/types"
+import type { BrandConfig } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
-export type Rendered = { id: number; time: string; message: Message; showSender: boolean }
-
-type BubbleProps = {
-  item: Rendered
-  brand: BrandConfig
-  rep: Rep
-  modules: ModuleId[]
-  statuses: Partial<Record<ModuleId, ModuleStatus>>
+export type Rendered = {
+  id: number
+  time: string
+  message: Message
+  showSender: boolean
+  /** What the AI understood a typed reply to mean. Shown beside the thread, not sent to the student. */
+  note?: string
 }
+
+type BubbleProps = { item: Rendered; brand: BrandConfig }
 
 function Ticks({ mine }: { mine: boolean }) {
   return mine ? <CheckCheck className="size-3.5 text-wa-tick" aria-hidden /> : <Check className="size-3.5" aria-hidden />
@@ -54,15 +54,10 @@ function Shell({
   )
 }
 
-function SenderLine({ item, brand, rep }: { item: Rendered; brand: BrandConfig; rep: Rep }) {
+function SenderLine({ item, brand }: { item: Rendered; brand: BrandConfig }) {
   const m = item.message
   if (!item.showSender || !("from" in m) || m.from === "me") return null
-  return m.from === "rep" ? (
-    <span className="mb-0.5 flex items-center gap-1.5 text-[13px] font-semibold text-wa-rep">
-      {rep.name}
-      <span className="text-[11px] font-normal text-foreground/50">· {rep.role}</span>
-    </span>
-  ) : (
+  return (
     <span className="mb-0.5 flex items-center gap-1.5 text-[13px] font-semibold text-brand">
       {brand.shortName} Assistant
       <span className="rounded-sm bg-brand-soft px-1 py-px text-[10px] font-semibold uppercase tracking-wide text-brand">
@@ -72,53 +67,9 @@ function SenderLine({ item, brand, rep }: { item: Rendered; brand: BrandConfig; 
   )
 }
 
-export function Bubble({ item, brand, rep, modules, statuses }: BubbleProps) {
+export function Bubble({ item, brand }: BubbleProps) {
   const m = item.message
   const mine = "from" in m && m.from === "me"
-
-  if (m.kind === "system") {
-    return (
-      <span className="self-center rounded-lg bg-wa-in/80 px-3 py-1 text-center text-xs text-foreground/60 shadow-sm animate-fade-up">
-        {m.text}
-      </span>
-    )
-  }
-
-  if (m.kind === "remind") {
-    return (
-      <span className="flex items-center gap-1.5 self-center rounded-lg bg-warning-soft px-3 py-1 text-xs font-medium text-warning shadow-sm animate-fade-up">
-        <BellRing className="size-3.5" aria-hidden />
-        {m.label}
-      </span>
-    )
-  }
-
-  if (m.kind === "progress") {
-    const done = modules.filter((id) => ["done", "sent", "checking"].includes(statuses[id] ?? "todo"))
-    const waiting = modules.filter((id) => !done.includes(id))
-    return (
-      <Shell mine={false} time={item.time} tail={false} className="w-[82%]">
-        <div className="flex flex-col gap-2 pb-1">
-          <p className="text-[13px] font-semibold">Where you're up to</p>
-          <ul className="flex flex-col gap-1">
-            {done.map((id) => (
-              <li key={id} className="flex items-center gap-2 text-sm text-foreground/70">
-                <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden />
-                <span className="line-through decoration-foreground/30">{moduleMeta[id].title}</span>
-              </li>
-            ))}
-            {waiting.map((id) => (
-              <li key={id} className="flex items-center gap-2 text-sm">
-                <Circle className="size-4 shrink-0 text-foreground/30" aria-hidden />
-                <span>{moduleMeta[id].title}</span>
-                <span className="ml-auto text-xs text-foreground/50">{moduleMeta[id].timeLabel}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Shell>
-    )
-  }
 
   if (m.kind === "link") {
     return (
@@ -209,16 +160,9 @@ export function Bubble({ item, brand, rep, modules, statuses }: BubbleProps) {
   }
 
   return (
-    <div className={cn("flex max-w-[88%] items-end gap-1.5", mine ? "self-end" : "self-start")}>
-      {!mine && m.from === "rep" && item.showSender ? (
-        <Image src={rep.photo} alt="" width={28} height={28} className="mb-5 size-7 shrink-0 rounded-full object-cover" />
-      ) : (
-        !mine && <span className="w-7 shrink-0" aria-hidden />
-      )}
-      <Shell mine={mine} time={item.time} tail={item.showSender || mine} className="max-w-none">
-        <SenderLine item={item} brand={brand} rep={rep} />
-        <span className="whitespace-pre-line">{m.text}</span>
-      </Shell>
-    </div>
+    <Shell mine={mine} time={item.time} tail={item.showSender || mine} className="max-w-[88%]">
+      <SenderLine item={item} brand={brand} />
+      <span className="whitespace-pre-line">{m.text}</span>
+    </Shell>
   )
 }

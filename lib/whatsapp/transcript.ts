@@ -4,8 +4,15 @@ import { moduleMeta } from "@/lib/config/modules"
 import { getRep } from "@/lib/config/reps"
 import { formatDayMonth } from "@/lib/format"
 import type { BrandId } from "@/lib/types"
-import { buildThreadScript, journeyFor, threadCourse, threadFixture, threadLinks } from "@/lib/whatsapp/journey"
-import type { Channel, Choice, Message, Scene, Sender } from "@/lib/whatsapp/script"
+import {
+  buildThreadScript,
+  journeyFor,
+  threadCourse,
+  threadFixture,
+  threadLinks,
+  type ReplyMode,
+} from "@/lib/whatsapp/journey"
+import { repliesFor, SHEET_PREFIX, type Channel, type Choice, type Message, type Scene, type Sender } from "@/lib/whatsapp/script"
 
 type Ctx = ReturnType<typeof buildContext>
 
@@ -16,10 +23,16 @@ type Outline = {
   summary: string
   rules: string
   beatNames: string[]
-  typed: string[]
 }
 
-function buildContext(brandId: BrandId, channel: Channel) {
+/** Scenes reached by sending something through a sheet, and the reply that opens that sheet. */
+const VIA_SHEET: Record<string, string> = {
+  "school-record-read": `${SHEET_PREFIX}transcript`,
+  "credit-read": `${SHEET_PREFIX}upload`,
+  signed: `${SHEET_PREFIX}sign`,
+}
+
+function buildContext(brandId: BrandId, channel: Channel, mode: ReplyMode) {
   const brand = getBrand(brandId)
   const course = threadCourse(brandId)
   const journey = journeyFor(course)
@@ -35,25 +48,37 @@ function buildContext(brandId: BrandId, channel: Channel) {
   const holdUntil = app.holdUntil ? formatDayMonth(app.holdUntil) : undefined
   const script = buildThreadScript({ app, brand, course, rep, modules: all, channel })
   const signHref = threadLinks(course, channel).sign
-  return { brand, course, journey, rep, campus, firstName, fullName, holdUntil, done, todo, script, channel, signHref }
+  const numbered = channel === "sms" && mode === "menu"
+  return { brand, course, journey, rep, campus, firstName, fullName, holdUntil, done, todo, script, channel, mode, numbered, signHref }
+}
+
+function replyRule(ctx: Ctx) {
+  if (ctx.mode === "ai") {
+    return "**Replies:** the student answers in their own words. AI matches each reply to one of the options listed under the message, or to a topic in section 3. The AI never writes a message; every message below is fixed wording."
+  }
+  return ctx.channel === "sms"
+    ? "**Replies:** each message is followed by a numbered menu and the student replies 1, 2 or 3. No AI is involved."
+    : "**Replies:** the student taps a reply button. No AI is involved."
+}
+
+function channelRule(ctx: Ctx) {
+  return ctx.channel === "sms"
+    ? `**SMS:** one sender number, plain text, links as short URLs${ctx.journey.attachments ? ", photos by MMS" : ""}.`
+    : "**WhatsApp:** tap-to-reply buttons, link and document cards, attachments and a signature pad in the chat."
 }
 
 function applicationOutline(ctx: Ctx): Outline {
-  const { brand, rep } = ctx
-  const advisor = rep?.name ?? "the advisor"
+  const { brand } = ctx
   return {
     happyPath: [
       "intro",
-      "resume",
       "identity",
       "identity-confirmed",
       "money",
       "money-loan",
       "school-record",
-      "school-record-upload",
       "school-record-read",
       "credit",
-      "credit-upload",
       "credit-read",
       "statement",
       "statement-q1",
@@ -62,39 +87,24 @@ function applicationOutline(ctx: Ctx): Outline {
       "statement-done",
       "sign",
       "signed",
-      "thanks",
     ],
-    summary: `The student taps “Let's finish it now”, confirms their name and date of birth, picks ${brand.country === "AU" ? "FEE-HELP" : "a StudyLink loan"}, uploads their transcript and CV, answers three short questions, and signs.`,
+    summary: `The student says yes, confirms their name and date of birth, picks ${brand.country === "AU" ? "FEE-HELP" : "a StudyLink loan"}, sends their transcript and CV, answers three short questions, and signs.`,
     rules:
-      ctx.channel === "sms"
-        ? `**SMS rules applied:** one sender number, so messages are prefixed \`${brand.shortName}:\` or \`${brand.shortName} (${advisor}):\`; no typing indicator or read receipts; cards and buttons flatten to plain text with numbered replies; photos arrive as MMS; signing hands off to a browser link.`
-        : `**WhatsApp rules applied:** named senders in one group thread (assistant + advisor + student); progress, document and link cards; tap-to-reply buttons; attachments and a signature pad in the chat.`,
+      "**People:** every message comes from the assistant. An advisor is only brought in when the student chooses “Talk to an advisor”, and replies in the same thread.",
     beatNames: [
-      "Beat 0 — Thanks, and where you're up to",
-      "Beat 1 — Your advisor joins the same chat",
-      "Beat 2 — Questions, hand-off to a human, and coming back later",
-      "Beat 3 — Documents and details in the chat",
-      "Beat 4 — Sign, and you're enrolled",
-    ],
-    typed: [
-      "- placement / practicum / hours / agency → `q-placement`",
-      "- transcript / results / grades / NCEA / USI → `school-record`",
-      "- essay / statement / personal statement / why counselling → `statement`",
-      "- name / date of birth / ID → `identity`",
-      "- fee / cost / price / pay / loan / money / afford → `q-fees`",
-      "- later / tomorrow / tonight / busy / next week / remind → `later`",
-      `- human / person / advisor / call / talk / ${advisor} → \`human\``,
-      "- sign / finish / continue / next / yes / ready → `resume`",
+      "Beat 0 — One short hello",
+      "Beat 1 — Questions, and an advisor only when asked",
+      "Beat 2 — Details and documents in the chat",
+      "Beat 3 — Sign",
+      "Beat 4 — Enrolled",
     ],
   }
 }
 
-function enrolmentOutline(ctx: Ctx): Outline {
-  const { brand } = ctx
+function enrolmentOutline(): Outline {
   return {
     happyPath: [
       "intro",
-      "resume",
       "education",
       "education-quals-met",
       "education-done-school",
@@ -110,35 +120,22 @@ function enrolmentOutline(ctx: Ctx): Outline {
       "enrolled",
     ],
     summary:
-      "The student replies “Let's keep going”, answers the education, work and USI questions by text, picks the monthly plan, then opens the link to finish in the browser: a few questions about them, the agreement, and payment.",
-    rules: `**SMS rules applied:** one sender number, so every message is prefixed \`${brand.shortName}:\`; plain text with numbered replies; links are short URLs. There is no named advisor: questions go to the course advisor team, who reply in this thread. The agreement and payment hand off to a browser link, because card details are never taken by text.`,
+      "The student says yes, answers the education, work and USI questions, picks the monthly plan, then opens the link to finish in the browser: a few questions about them, the agreement, and payment.",
+    rules:
+      "**People:** every message comes from the assistant. A course advisor is only brought in when the student chooses “Talk to an advisor”, and replies in the same thread. The agreement and payment hand off to a browser link, because card details are never taken by text.",
     beatNames: [
-      "Beat 0 — Thanks, and where you're up to",
-      "Beat 1 — Questions, advice from the team, and coming back later",
-      "Beat 2 — The quick questions, by text",
+      "Beat 0 — One short hello",
+      "Beat 1 — Questions, and an advisor only when asked",
+      "Beat 2 — The quick questions",
       "Beat 3 — Agreement and payment in the browser",
       "Beat 4 — Enrolled",
-    ],
-    typed: [
-      "- practical / session / recording / campus → `q-practical`",
-      "- guarantee / refund / money back / cancel → `q-guarantee`",
-      "- fee / cost / price / pay / monthly / upfront / invoice → `q-fees`",
-      "- USI → `usi`",
-      "- school / education / qualification / certificate → `education`",
-      "- later / tomorrow / tonight / busy / next week / remind → `later`",
-      "- human / person / advisor / call / talk → `human`",
-      "- finish / continue / next / yes / ready → `resume`",
     ],
   }
 }
 
 function speaker(ctx: Ctx, from: Sender) {
-  const sms = ctx.channel === "sms"
   if (from === "me") return `**${ctx.firstName}:**`
-  if (from === "rep" && ctx.rep) {
-    return sms ? `**${ctx.brand.shortName} (${ctx.rep.name}):**` : `**${ctx.rep.name} (${ctx.rep.role}):**`
-  }
-  return sms ? `**${ctx.brand.shortName}:**` : `**${ctx.brand.shortName} Assistant:**`
+  return ctx.channel === "sms" ? `**${ctx.brand.shortName}:**` : `**${ctx.brand.shortName} Assistant:**`
 }
 
 function renderMessage(ctx: Ctx, m: Message): string {
@@ -146,96 +143,82 @@ function renderMessage(ctx: Ctx, m: Message): string {
   switch (m.kind) {
     case "text":
       return `${speaker(ctx, m.from)} ${m.text.replace(/\n/g, "  \n")}`
-    case "system":
-      return sms ? `${speaker(ctx, "assistant")} ${m.text}.` : `_— ${m.text} —_`
-    case "progress": {
-      const done = ctx.done.length ? `Done: ${ctx.done.join(", ")}.` : ""
-      const todo = ctx.todo.length ? `Still to do: ${ctx.todo.join(", ")}.` : ""
-      return sms
-        ? `${speaker(ctx, "assistant")} ${done} ${todo}`.trim()
-        : `_[Progress card] ${done} ${todo}_`.trim()
-    }
     case "attachment":
       return `${speaker(ctx, "me")} _[sends ${m.image ? "photo" : "file"}: ${m.name} · ${m.meta}]_`
     case "doc":
       return sms
-        ? `${speaker(ctx, "assistant")} ${m.title} — ${m.lines.join(" · ")}.`
+        ? `${speaker(ctx, "assistant")} ${m.title} (PDF link)`
         : `_[Document card] ${m.title} — ${m.lines.join(" · ")}_`
     case "signed":
       return `${speaker(ctx, "me")} _[signs the agreement as ${m.name}]_`
     case "link":
       return sms
-        ? `${speaker(ctx, "assistant")} ${m.title}: ${m.body} ${m.href}`
+        ? `${speaker(ctx, "assistant")} ${m.title}: ${m.href}`
         : `_[Link card] **${m.title}** — ${m.body} → ${m.cta} (${m.href})_`
-    case "remind":
-      return `_[${m.label}]_`
   }
+}
+
+function target(next: string) {
+  if (!next.startsWith(SHEET_PREFIX)) return `\`${next}\``
+  const sheet = next.slice(SHEET_PREFIX.length)
+  return sheet === "sign" ? "opens the signature pad" : "opens the attach sheet"
 }
 
 function renderChoices(ctx: Ctx, choices: Choice[]): string[] {
-  if (ctx.channel === "sms") {
+  if (ctx.numbered) {
+    return [`${speaker(ctx, "assistant")}  `, ...choices.map((c, i) => `${i + 1} — ${c.label} → ${target(c.next)}  `)]
+  }
+  if (ctx.mode === "ai") {
     return [
-      `${speaker(ctx, "assistant")} Reply with a number:  `,
-      ...choices.map((c, i) => `${i + 1} — ${c.label} → \`${c.next}\`  `),
+      "_What the student might say, and what it is read as:_",
+      ...choices.map((c) => `- ${c.say ? `“${c.say}” = ${c.label}` : c.label} → ${target(c.next)}`),
     ]
   }
-  return [`_Reply buttons:_`, ...choices.map((c) => `- ${c.label} → \`${c.next}\``)]
+  return ["_Reply buttons:_", ...choices.map((c) => `- ${c.label} → ${target(c.next)}`)]
 }
 
-function renderSheet(ctx: Ctx, sheet: NonNullable<Scene["sheet"]>): string[] {
-  const sms = ctx.channel === "sms"
-  if (sheet === "sign") {
-    return sms
-      ? [
-          renderMessage(ctx, { kind: "link", title: "Sign in your browser", body: "About a minute, already signed in — no code to type.", href: ctx.signHref, cta: "Open" }),
-          ...renderChoices(ctx, [{ label: "Done, I've signed it", next: "signed" }]),
-        ]
-      : ["_Signature sheet opens: summary of the agreement and a finger-signature pad. Signing → `signed`; dismissing offers “Open the agreement again”._"]
-  }
-  if (sheet === "transcript") {
-    return [
-      `_Attach sheet opens (Camera / Photos / Document). Sending a photo → \`school-record-read\`; dismissing offers “Do it now” / “I'll send it later”.${sms ? " Over SMS the photo travels as MMS." : ""}_`,
-    ]
-  }
-  return [
-    `_Attach sheet opens (Camera / Photos / Document). Sending a CV → \`credit-read\`; dismissing offers “Do it now” / “I'll send it later”.${sms ? " Over SMS the file travels as MMS." : ""}_`,
-  ]
+function signLink(ctx: Ctx): Message {
+  return { kind: "link", title: "Sign in your browser", body: "Already signed in. No code needed.", href: ctx.signHref, cta: "Open" }
 }
 
 function renderScene(ctx: Ctx, scene: Scene, heading: string): string[] {
   const lines: string[] = [`### ${heading}`, ""]
   for (const m of scene.messages) lines.push(renderMessage(ctx, m), "")
-  if (scene.sheet) lines.push(...renderSheet(ctx, scene.sheet), "")
-  else if (scene.auto) lines.push(`_Continues automatically → \`${scene.auto}\`_`, "")
-  else if (scene.choices) lines.push(...renderChoices(ctx, scene.choices), "")
+  if (scene.sheet && ctx.channel === "sms") lines.push(renderMessage(ctx, signLink(ctx)), "")
+  const replies = repliesFor(scene, ctx.channel)
+  if (scene.auto) lines.push(`_Continues straight to \`${scene.auto}\`, with no reply needed._`, "")
+  else if (replies.length) lines.push(...renderChoices(ctx, replies), "")
   else lines.push("_End of thread._", "")
-  if (scene.capture) lines.push(`_Or the student types their own answer → \`${scene.capture}\`._`, "")
+  if (scene.capture) lines.push(`_Whatever the student writes is taken as their answer → \`${scene.capture}\`._`, "")
   if (scene.complete) {
     lines.push(`_Application updated: ${moduleMeta[scene.complete.module].title} → ${scene.complete.status}._`, "")
   }
   if (scene.defer) lines.push(`_Deferred: ${moduleMeta[scene.defer].title} is skipped for the rest of this thread._`, "")
+  if (scene.remind) lines.push(`_Reminder set: ${scene.remind}._`, "")
   return lines
 }
 
-export function buildTranscript(brandId: BrandId, channel: Channel): string {
-  const ctx = buildContext(brandId, channel)
+export function buildTranscript(brandId: BrandId, channel: Channel, mode: ReplyMode = "ai"): string {
+  const ctx = buildContext(brandId, channel, mode)
   const sms = channel === "sms"
   const { brand, course, journey, rep, campus, script } = ctx
-  const outline = journey.kind === "enrolment" ? enrolmentOutline(ctx) : applicationOutline(ctx)
+  const outline = journey.kind === "enrolment" ? enrolmentOutline() : applicationOutline(ctx)
 
   const out: string[] = [
-    `# ${brand.name} — ${sms ? "SMS" : "WhatsApp"} enrolment thread`,
+    `# ${brand.name} — ${sms ? "SMS" : "WhatsApp"} enrolment thread (${mode === "ai" ? "AI replies" : "menu replies"})`,
     "",
     `Prototype dialogue for a student who started in the browser and stopped. Generated from the live script, so it matches what the preview plays.`,
     "",
     `- Student: ${ctx.fullName}`,
     `- Course: ${course.title} (${campus})`,
-    rep
-      ? `- Advisor in the thread: ${rep.name}, ${rep.role}`
-      : "- Advisors: the course advisor team, replying in this thread",
+    rep ? `- Advisor, if the student asks for one: ${rep.name}, ${rep.role}` : "- Advisor, if the student asks for one: the course advisor team",
     ...(ctx.holdUntil ? [`- Place held until: ${ctx.holdUntil}`] : []),
     `- Already done before this thread: ${ctx.done.join(", ") || "nothing yet"}`,
     `- Outstanding when the thread opens: ${ctx.todo.join(", ")}`,
+    "",
+    channelRule(ctx),
+    "",
+    replyRule(ctx),
     "",
     outline.rules,
     "",
@@ -252,19 +235,23 @@ export function buildTranscript(brandId: BrandId, channel: Channel): string {
   let step = 1
   let previous: Scene | undefined
   for (const id of outline.happyPath) {
-    if (id === "resume") continue
     const scene = script[id]
     if (!scene) continue
     // In the happy path every `resume` lands on the very next scene, so a resume reply counts as choosing it.
-    const options = previous?.choices ?? []
-    const chosen = options.find((c) => c.next === id) ?? options.find((c) => c.next === "resume")
-    if (chosen) out.push(`${speaker(ctx, "me")} ${sms ? String(options.indexOf(chosen) + 1) : chosen.label}`, "")
+    const options = previous && !previous.auto ? repliesFor(previous, channel) : []
+    const chosen =
+      options.find((c) => c.next === id) ??
+      options.find((c) => c.next === VIA_SHEET[id]) ??
+      options.find((c) => c.next === "resume")
+    if (chosen && mode === "ai" && chosen.say) {
+      out.push(`${speaker(ctx, "me")} ${chosen.say}  \n_Read as “${chosen.label}”._`, "")
+    } else if (chosen && !chosen.next.startsWith(SHEET_PREFIX)) {
+      out.push(`${speaker(ctx, "me")} ${ctx.numbered ? String(options.indexOf(chosen) + 1) : chosen.label}`, "")
+    }
     previous = scene
     if (id === "school-record-read") out.push(renderMessage(ctx, { kind: "attachment", from: "me", name: "IMG_2044.jpg", meta: "Photo · 2.4 MB", image: true }), "")
     if (id === "credit-read") out.push(renderMessage(ctx, { kind: "attachment", from: "me", name: "Sarah_Bilkey_CV.pdf", meta: "PDF · 184 KB" }), "")
-    if (id === "signed") {
-      out.push(sms ? `${speaker(ctx, "me")} 1` : renderMessage(ctx, { kind: "signed", from: "me", name: ctx.fullName }), "")
-    }
+    if (id === "signed" && !sms) out.push(renderMessage(ctx, { kind: "signed", from: "me", name: ctx.fullName }), "")
     out.push(...renderScene(ctx, scene, `${step++}. \`${id}\``))
   }
 
@@ -281,13 +268,14 @@ export function buildTranscript(brandId: BrandId, channel: Channel): string {
   out.push(
     "---",
     "",
-    "## 3. Typed messages",
+    "## 3. Things a student can raise at any point",
     "",
-    "Anything the student types instead of tapping is routed by keyword:",
+    mode === "ai"
+      ? "When a reply doesn't answer the question that was asked, the AI checks it against these topics:"
+      : "Anything typed instead of a menu reply is matched by keyword to these topics:",
     "",
-    ...outline.typed,
-    ...(sms ? ["- a single digit while numbered replies are showing → that reply"] : []),
-    "- anything else → `fallback` (the assistant says it would rather not guess and offers to bring in an advisor)",
+    ...journey.intents.map((intent) => `- The student ${intent.when} → \`${intent.next}\``),
+    "- Anything else → `fallback` (the assistant says it didn't catch that and offers an advisor)",
     "",
   )
 

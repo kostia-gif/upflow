@@ -280,11 +280,11 @@ export default function IntroPage() {
             <span className="text-xs font-semibold uppercase tracking-[0.14em] text-background/60">New journey · proof of concept</span>
             <h2 className="font-sans text-2xl font-semibold tracking-tight">Continue by SMS</h2>
             <p className="text-pretty text-base leading-relaxed text-background/75">
-              The student stops in the browser and the enrolment carries on in one text thread: a thank-you with
-              what&apos;s done and what&apos;s left, the course advisor in the same conversation, an AI assistant that
-              triages and hands over, documents sent as photos, and a link to sign. Opening the browser from the
-              thread needs no code. The NZ schools can switch the same journey to WhatsApp. The AIPC thread is the
-              Diploma, with the agreement and payment handed to the browser.
+              The student stops in the browser and the enrolment carries on in one text thread, one short message
+              at a time. They reply in their own words and AI works out what they meant, or the thread can fall
+              back to 1, 2, 3 menus. An advisor only comes in when the student asks for one. Opening the browser
+              from the thread needs no code. The NZ schools can switch the same journey to WhatsApp. The AIPC
+              thread is the Diploma, with the agreement and payment handed to the browser.
             </p>
           </div>
           <div className="flex shrink-0 flex-col gap-2">
